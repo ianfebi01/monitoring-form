@@ -2,9 +2,12 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import {
   Boxes,
-  Calendar,
+  Calendar as CalendarIcon,
   AlertCircle,
   CheckCircle2,
   FileSpreadsheet,
@@ -21,6 +24,25 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { format, parseISO } from 'date-fns';
+import { id } from 'date-fns/locale';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+
+const formSchema = z.object({
+  outageNumber: z.string().min(1, 'Nomor gangguan wajib diisi'),
+  customerId: z.string().min(1, 'ID Pelanggan wajib diisi'),
+  address: z.string().min(1, 'Alamat wajib diisi'),
+  post: z.string().min(1, 'Posko wajib dipilih'),
+  officer: z.string().min(1, 'Petugas wajib diisi'),
+  usageDate: z.string().min(1, 'Tanggal wajib diisi'),
+  lgNumber: z.string().min(1, 'Nomor LG wajib diisi'),
+  materialUsed: z.string().min(1, 'Material wajib dipilih'),
+  quantity: z.coerce.number().min(1, 'Jumlah minimal 1'),
+});
+
+type FormValues = z.infer<typeof formSchema>;
 
 export default function MaterialUsageForm() {
   const router = useRouter();
@@ -28,34 +50,42 @@ export default function MaterialUsageForm() {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  // Form state
-  const [outageNumber, setOutageNumber] = useState('');
-  const [address, setAddress] = useState('');
-  const [post, setPost] = useState<string>(POSKO_OPTIONS[0]);
-  const [officer, setOfficer] = useState('');
-  const [usageDate, setUsageDate] = useState(new Date().toISOString().slice(0, 10));
-  const [customerId, setCustomerId] = useState('');
-  const [materialUsed, setMaterialUsed] = useState<string>(MATERIAL_LIST[0]);
-  const [quantity, setQuantity] = useState(1);
-  const [lgNumber, setLgNumber] = useState('');
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      outageNumber: '',
+      customerId: '',
+      address: '',
+      post: POSKO_OPTIONS[0],
+      officer: '',
+      usageDate: new Date().toISOString().slice(0, 10),
+      lgNumber: '',
+      materialUsed: MATERIAL_LIST[0],
+      quantity: 1,
+    },
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (values: FormValues) => {
     setLoading(true);
     setErrorMsg('');
     setSuccessMsg('');
 
     try {
       const payload = {
-        outage_number: outageNumber,
-        address,
-        post,
-        officer,
-        usage_date: usageDate,
-        customer_id: customerId,
-        material_used: materialUsed,
-        quantity,
-        lg_number: lgNumber,
+        outage_number: values.outageNumber,
+        address: values.address,
+        post: values.post,
+        officer: values.officer,
+        usage_date: values.usageDate,
+        customer_id: values.customerId,
+        material_used: values.materialUsed,
+        quantity: values.quantity,
+        lg_number: values.lgNumber,
       };
 
       const res = await fetch('/api/material-usage', {
@@ -79,7 +109,7 @@ export default function MaterialUsageForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 max-w-3xl mx-auto pb-12">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 max-w-2xl mx-auto pb-12">
       {/* Top Banner Notice */}
       <Card className="border-none shadow-sm bg-card">
         <CardContent className="p-5 flex items-start gap-4">
@@ -120,7 +150,47 @@ export default function MaterialUsageForm() {
           </CardTitle>
         </CardHeader>
 
-        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <CardContent className="grid grid-cols-1 gap-5">
+          {/* TANGGAL */}
+          <div className="space-y-1">
+            <label className="text-xs font-medium">
+              TANGGAL <span className="text-destructive">*</span>
+            </label>
+            <Controller
+              control={control}
+              name="usageDate"
+              render={({ field }) => {
+                const dateVal = field.value ? parseISO(field.value) : undefined;
+                return (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        type="button"
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal h-9 px-3",
+                          !field.value && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {field.value ? format(dateVal as Date, "dd MMMM yyyy", { locale: id }) : <span>Pilih tanggal</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={dateVal}
+                        onSelect={(date) => field.onChange(date ? format(date, 'yyyy-MM-dd') : '')}
+                        locale={id}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                );
+              }}
+            />
+            {errors.usageDate && <p className="text-[10px] text-destructive">{errors.usageDate.message}</p>}
+          </div>
+
           {/* NOMOR GANGGUAN */}
           <div className="space-y-1">
             <label className="text-xs font-medium">
@@ -128,11 +198,10 @@ export default function MaterialUsageForm() {
             </label>
             <Input
               type="text"
-              required
               placeholder="Masukkan nomor gangguan..."
-              value={outageNumber}
-              onChange={(e) => setOutageNumber(e.target.value)}
+              {...register('outageNumber')}
             />
+            {errors.outageNumber && <p className="text-[10px] text-destructive">{errors.outageNumber.message}</p>}
           </div>
 
           {/* ID PELANGGAN */}
@@ -142,26 +211,24 @@ export default function MaterialUsageForm() {
             </label>
             <Input
               type="text"
-              required
               placeholder="Masukkan ID Pelanggan..."
-              value={customerId}
-              onChange={(e) => setCustomerId(e.target.value)}
+              {...register('customerId')}
             />
+            {errors.customerId && <p className="text-[10px] text-destructive">{errors.customerId.message}</p>}
           </div>
 
           {/* ALAMAT */}
-          <div className="md:col-span-2 space-y-1">
+          <div className="space-y-1">
             <label className="text-xs font-medium">
               ALAMAT <span className="text-destructive">*</span>
             </label>
             <Textarea
-              required
               rows={2}
               placeholder="Alamat lokasi..."
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
               className="resize-none"
+              {...register('address')}
             />
+            {errors.address && <p className="text-[10px] text-destructive">{errors.address.message}</p>}
           </div>
 
           {/* POSKO */}
@@ -169,18 +236,25 @@ export default function MaterialUsageForm() {
             <label className="text-xs font-medium">
               POSKO <span className="text-destructive">*</span>
             </label>
-            <Select value={post} onValueChange={setPost}>
-              <SelectTrigger>
-                <SelectValue placeholder="Pilih posko..." />
-              </SelectTrigger>
-              <SelectContent>
-                {POSKO_OPTIONS.map((p) => (
-                  <SelectItem key={p} value={p}>
-                    {p}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Controller
+              control={control}
+              name="post"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pilih posko..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {POSKO_OPTIONS.map((p) => (
+                      <SelectItem key={p} value={p}>
+                        {p}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            {errors.post && <p className="text-[10px] text-destructive">{errors.post.message}</p>}
           </div>
 
           {/* PETUGAS */}
@@ -190,28 +264,10 @@ export default function MaterialUsageForm() {
             </label>
             <Input
               type="text"
-              required
               placeholder="Nama Petugas..."
-              value={officer}
-              onChange={(e) => setOfficer(e.target.value)}
+              {...register('officer')}
             />
-          </div>
-
-          {/* TANGGAL */}
-          <div className="space-y-1">
-            <label className="text-xs font-medium">
-              TANGGAL <span className="text-destructive">*</span>
-            </label>
-            <div className="relative">
-              <Input
-                type="date"
-                required
-                value={usageDate}
-                onChange={(e) => setUsageDate(e.target.value)}
-                className="pl-10"
-              />
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            </div>
+            {errors.officer && <p className="text-[10px] text-destructive">{errors.officer.message}</p>}
           </div>
 
           {/* NO LG */}
@@ -221,44 +277,49 @@ export default function MaterialUsageForm() {
             </label>
             <Input
               type="text"
-              required
               placeholder="Nomor LG..."
-              value={lgNumber}
-              onChange={(e) => setLgNumber(e.target.value)}
+              {...register('lgNumber')}
             />
+            {errors.lgNumber && <p className="text-[10px] text-destructive">{errors.lgNumber.message}</p>}
           </div>
 
           {/* MATERIAL TERPAKAI */}
-          <div className="md:col-span-2 space-y-1">
+          <div className="space-y-1">
             <label className="text-xs font-medium">
               MATERIAL TERPAKAI <span className="text-destructive">*</span>
             </label>
-            <Select value={materialUsed} onValueChange={setMaterialUsed}>
-              <SelectTrigger>
-                <SelectValue placeholder="Pilih material..." />
-              </SelectTrigger>
-              <SelectContent>
-                {MATERIAL_LIST.map((mat) => (
-                  <SelectItem key={mat} value={mat}>
-                    {mat}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Controller
+              control={control}
+              name="materialUsed"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pilih material..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MATERIAL_LIST.map((mat) => (
+                      <SelectItem key={mat} value={mat}>
+                        {mat}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            {errors.materialUsed && <p className="text-[10px] text-destructive">{errors.materialUsed.message}</p>}
           </div>
 
           {/* JUMLAH MATERIAL */}
-          <div className="md:col-span-2 space-y-1">
+          <div className="space-y-1">
             <label className="text-xs font-medium">
               JUMLAH MATERIAL <span className="text-destructive">*</span>
             </label>
             <Input
               type="number"
               min={1}
-              required
-              value={quantity}
-              onChange={(e) => setQuantity(parseInt(e.target.value, 10) || 1)}
+              {...register('quantity')}
             />
+            {errors.quantity && <p className="text-[10px] text-destructive">{errors.quantity.message}</p>}
           </div>
         </CardContent>
       </Card>

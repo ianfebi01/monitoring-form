@@ -453,7 +453,7 @@ export default function Sps4Form() {
           {errors.materials && (
             <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{errors.materials.message}</span>
+              <span>{(errors.materials as any).message}</span>
             </div>
           )}
 

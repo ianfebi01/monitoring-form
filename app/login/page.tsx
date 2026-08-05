@@ -92,7 +92,7 @@ export default function LoginPage() {
               className="rounded-full px-8 h-12 text-[15px] font-medium"
               asChild
             >
-              <Link href="/material-usage">Formulir Penggunaan Material</Link>
+              <Link href="/material-usage/new">Formulir Penggunaan Material</Link>
             </Button>
           </div>
         </div>
