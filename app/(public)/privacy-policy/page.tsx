@@ -2,8 +2,8 @@ import { Metadata } from 'next'
 import React from 'react'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy',
-  description: 'Privacy Policy for Monitoring Form',
+  title       : 'Privacy Policy',
+  description : 'Privacy Policy for Monitoring Form',
 }
 
 export default function PrivacyPolicyPage() {
@@ -42,7 +42,11 @@ export default function PrivacyPolicyPage() {
 
         <div className="space-y-4">
           <h3 className="text-xl font-semibold text-navy">4. Third-Party Services</h3>
-          <p>We use <strong>Google OAuth</strong> to allow users to log in securely. By using Google sign-in, you are also subject to Google&apos;s <a href="https://policies.google.com/privacy" className="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
+          <p>We use <strong>Google OAuth</strong> to allow users to log in securely. By using Google sign-in, you are also subject to Google&apos;s <a href="https://policies.google.com/privacy"
+className="text-blue-600 hover:underline"
+target="_blank"
+rel="noopener noreferrer"
+                                                                                                                                                    >Privacy Policy</a>.</p>
         </div>
 
         <div className="space-y-4">

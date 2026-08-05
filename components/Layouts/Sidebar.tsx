@@ -51,14 +51,14 @@ const navItems: NavItem[] = [
   },
 ];
 
-export default function Sidebar() {
+export function SidebarContent() {
   const pathname = usePathname();
   const { data: session } = useSession();
 
   return (
-    <aside className="w-64 border-r border-navy/10 bg-navy text-white flex flex-col h-screen sticky top-0 z-30 shadow-xl">
+    <>
       {/* Brand Header */}
-      <div className="h-16 px-6 border-b border-navy-secondary/60 flex items-center gap-3 bg-navy">
+      <div className="h-16 px-6 border-b border-navy-secondary/60 flex items-center gap-3 bg-navy shrink-0">
         <div className="flex items-center justify-center size-10">
           <Zap className="h-5 w-5 fill-white text-white" />
         </div>
@@ -92,26 +92,23 @@ export default function Sidebar() {
               <div className="flex items-center gap-3">
                 <Icon
                   className={cn(
-                    "h-4 w-4 transition-transform duration-200 group-hover:scale-110",
-                    isActive
-                      ? "text-white"
-                      : "text-white/70 group-hover:text-white",
+                    "h-4 w-4",
+                    isActive ? "text-white" : "text-white/60 group-hover:text-white"
                   )}
                 />
-                <span>{item.title}</span>
+                {item.title}
               </div>
-
-              {item.badge ? (
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-navy-light/40 text-white border border-white/10">
+              {item.badge && (
+                <span
+                  className={cn(
+                    "px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase",
+                    isActive
+                      ? "bg-white/20 text-white"
+                      : "bg-white/10 text-white/70 group-hover:bg-white/20 group-hover:text-white"
+                  )}
+                >
                   {item.badge}
                 </span>
-              ) : (
-                <ChevronRight
-                  className={cn(
-                    "h-3.5 w-3.5 opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0",
-                    isActive && "opacity-100 translate-x-0 text-white",
-                  )}
-                />
               )}
             </Link>
           );
@@ -119,8 +116,8 @@ export default function Sidebar() {
       </div>
 
       {/* Footer Profile */}
-      <div className="p-4 border-t border-navy-secondary/60 bg-navy-secondary/30 flex flex-col gap-3">
-        <div className="flex items-center gap-3">
+      <div className="p-4 border-t border-navy-secondary/60 bg-navy/95 shrink-0">
+        <div className="flex items-center gap-3 mb-4">
           <Avatar className="h-9 w-9 border border-white/20">
             <AvatarImage src={session?.user?.image || ""} />
             <AvatarFallback className="bg-navy-light text-white text-xs">
@@ -128,15 +125,17 @@ export default function Sidebar() {
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col overflow-hidden">
-            <p className="text-xs font-medium text-white truncate">
-              {session?.user?.name || "Admin User"}
-            </p>
-            <p className="text-[10px] text-white/60 truncate">
-              {session?.user?.email || "admin@example.com"}
-            </p>
+            <span className="text-xs font-medium text-white truncate">
+              {session?.user?.name || "User"}
+            </span>
+            <span className="text-[10px] text-white/60 truncate font-mono">
+              {session?.user?.email || ""}
+            </span>
           </div>
         </div>
-        <Separator className="bg-white/10" />
+
+        <Separator className="bg-white/10 mb-2" />
+
         <Button
           variant="ghost"
           size="sm"
@@ -147,6 +146,14 @@ export default function Sidebar() {
           Sign Out
         </Button>
       </div>
+    </>
+  );
+}
+
+export default function Sidebar() {
+  return (
+    <aside className="hidden md:flex w-64 border-r border-navy/10 bg-navy text-white flex-col h-screen sticky top-0 z-30 shadow-xl">
+      <SidebarContent />
     </aside>
   );
 }
