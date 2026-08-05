@@ -1,0 +1,75 @@
+export const POSKO_OPTIONS = [
+  'CILEDUG',
+  'BINTARO',
+] as const;
+
+export const SHIFT_OPTIONS = [
+  { value: 'P', label: 'P (Pagi)' },
+  { value: 'S', label: 'S (Siang)' },
+  { value: 'M', label: 'M (Malam)' },
+] as const;
+
+export const REGU_OPTIONS = [
+  'ANGGARA TRI ANGGANA',
+  'DENI IRWANTO',
+  'WAHYU EKO PRAMUDYA',
+  'DADAN. IMANSYAH',
+  'MUSTAFIZUR',
+  'M. RIZKY RIDWAN',
+  'NANANG SUPRIYATNA',
+  'ARMIA ALFIANSYAH',
+] as const;
+
+export const LAPOR_VIA_OPTIONS = [
+  'PLN MOBILE',
+  'CC 123',
+  'NOTE',
+] as const;
+
+export const MATERIAL_LIST = [
+  'MCB 2A',
+  'MCB 4A',
+  'MCB 6A',
+  'MCB 10A',
+  'MCB 16A',
+  'MCB 20A',
+  'MCB 25A',
+  'MCB 35A',
+  'MCB 50A',
+  'KWH METER',
+  'KABEL SR 2X10 MM',
+  'KABEL SR 2X16 MM',
+  'KABEL SR 4X16 MM',
+  'KABEL 70-70',
+  'KABEL ISC 150',
+  'JOIN SLIP 16-16 AL',
+  'JOIN SLIP 16-16 AL - CU',
+  'JOIN SLIP 16 - 16 CU',
+  'JOIN SLIP 70 - 70',
+  'JOIN SLIP 95 -70 AL - CU',
+  'CCOH 16 - 16',
+  'CCOH 70 - 16',
+  'CCOH 70 -70',
+  'CCOH 150',
+  'NH FUSE 35A',
+  'NH FUSE 63A',
+  'NH FUSE 250A',
+  'NH FUSE 315A',
+  'NH FUSE 400A',
+  'FUSE REL',
+  'GROUND FLAT 250A',
+  'GROUND FLAT 400A',
+  'GROUND FLAT SET',
+  'SCUN 70',
+  'SCUN 95',
+  'FUSE LINK 20A',
+  'BIMETAL',
+  'HEATER',
+  'ARESTER',
+  'FUSE LINK',
+  'NEPAL',
+  'FUSE TM KEPALA KECIL',
+  'FUSE TM KEPALA BESAR',
+  'TIDAK ADA',
+  'SAMSUNG DAN BUKTI LAPORAN GANGGUAN',
+] as const;

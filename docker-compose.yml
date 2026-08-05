@@ -1,0 +1,41 @@
+services:
+  monitoring-form:
+    restart: always
+    build: .
+    image: monitoring-form:latest
+    container_name: monitoring-form
+    networks:
+      - proxy
+      - database
+    env_file:
+      - .env.production
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+
+  database:
+    image: postgres:16
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      DATABASE_HOST: database
+      POSTGRES_DB: ${POSTGRES_DATABASE:-monitoring_form}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5431:5432"
+    networks:
+      - proxy
+      - database
+    restart: unless-stopped
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+networks:
+  proxy:
+    external: true
+  database:
+    driver: bridge
+
+volumes:
+  db_data:
+    driver: local

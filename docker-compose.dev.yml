@@ -1,0 +1,29 @@
+services:
+  database:
+    image: postgres:16
+    container_name: monitoring-form-db
+    environment:
+      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: ${POSTGRES_DATABASE:-monitoring_form}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "5431:5432"
+    networks:
+      - database
+    restart: unless-stopped
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+
+networks:
+  database:
+    driver: bridge
+
+volumes:
+  db_data:
+    driver: local
