@@ -73,8 +73,9 @@ export function SidebarContent() {
       </div>
 
       {/* Navigation Menu */}
-      <div className="flex-1 py-6 px-3 space-y-1 overflow-y-auto bg-navy">
-        {navItems.map( ( item ) => {
+      {!!session?.user && (
+        <div className="flex-1 py-6 px-3 space-y-1 overflow-y-auto bg-navy">
+          {navItems.map( ( item ) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
 
@@ -113,10 +114,12 @@ export function SidebarContent() {
             </Link>
           );
         } )}
-      </div>
+        </div>
+      )}
 
       {/* Footer Profile */}
-      <div className="p-4 border-t border-navy-secondary/60 bg-navy/95 shrink-0">
+      {!!session?.user && (
+        <div className="p-4 border-t border-navy-secondary/60 bg-navy/95 shrink-0">
         <div className="flex items-center gap-3 mb-4">
           <Avatar className="h-9 w-9 border border-white/20">
             <AvatarImage src={session?.user?.image || ""} />
@@ -145,7 +148,8 @@ export function SidebarContent() {
           <LogOut className="h-4 w-4 mr-2" />
           Sign Out
         </Button>
-      </div>
+        </div>
+      )}
     </>
   );
 }

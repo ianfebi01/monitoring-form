@@ -26,9 +26,10 @@ export default function Header( {
   return (
     <header className="h-16 px-4 md:px-8 border-b border-navy/10 bg-white/80 backdrop-blur-md flex items-center justify-between sticky top-0 z-20 shadow-sm">
       <div className="flex items-center gap-4">
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost"
+        {!!session?.user && (
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost"
 size="icon"
 className="md:hidden"
             >
@@ -41,6 +42,7 @@ className="w-64 p-0 border-r border-navy/10 bg-navy text-white flex flex-col"
             <SidebarContent />
           </SheetContent>
         </Sheet>
+        )}
         <div>
           <h2 className="text-base font-semibold text-navy tracking-tight">
             {title}
