@@ -53,6 +53,12 @@ const formSchema = z.object({
   post: z.string().min(1, 'Posko wajib dipilih'),
   team: z.string().min(1, 'Regu wajib dipilih'),
   reportedVia: z.string().min(1, 'Lapor via wajib dipilih'),
+  materials: z.record(z.string(), z.number()).refine((data) => Object.keys(data).length > 0, {
+    message: 'Pilih minimal 1 material yang terpakai',
+  }),
+  flyerFiles: z.array(z.any()).min(1, 'Eviden sosialisasi flyer wajib diupload'),
+  ratingFile: z.any().optional(),
+  executionFiles: z.array(z.any()).min(1, 'Pelaksanaan SPS4 wajib diupload'),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -67,6 +73,8 @@ export default function Sps4Form() {
     register,
     control,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -81,31 +89,31 @@ export default function Sps4Form() {
       post: POSKO_OPTIONS[0],
       team: REGU_OPTIONS[0],
       reportedVia: LAPOR_VIA_OPTIONS[0],
+      materials: {},
+      flyerFiles: [],
+      ratingFile: null,
+      executionFiles: [],
     },
   });
 
-  // Materials State
-  const [materialQuantities, setMaterialQuantities] = useState<Record<string, number>>({});
   const [materialSearch, setMaterialSearch] = useState('');
 
-  // File Attachments State
-  const [flyerFiles, setFlyerFiles] = useState<File[]>([]);
-  const [ratingFile, setRatingFile] = useState<File | null>(null);
-  const [executionFiles, setExecutionFiles] = useState<File[]>([]);
+  const materials = watch('materials');
+  const flyerFiles = watch('flyerFiles');
+  const ratingFile = watch('ratingFile');
+  const executionFiles = watch('executionFiles');
 
   // Quantity control helpers
   const handleQuantityChange = (name: string, delta: number) => {
-    setMaterialQuantities((prev) => {
-      const current = prev[name] || 0;
-      const next = Math.max(0, current + delta);
-      const updated = { ...prev };
-      if (next === 0) {
-        delete updated[name];
-      } else {
-        updated[name] = next;
-      }
-      return updated;
-    });
+    const current = materials[name] || 0;
+    const next = Math.max(0, current + delta);
+    const updated = { ...materials };
+    if (next === 0) {
+      delete updated[name];
+    } else {
+      updated[name] = next;
+    }
+    setValue('materials', updated, { shouldValidate: true });
   };
 
   const handleFileUpload = async (files: File[]) => {
@@ -128,27 +136,23 @@ export default function Sps4Form() {
     setSuccessMsg('');
 
     try {
-      const selectedMaterials = Object.entries(materialQuantities).map(
+      const selectedMaterials = Object.entries(values.materials).map(
         ([name, quantity]) => ({ name, quantity })
       );
-
-      if (selectedMaterials.length === 0) {
-        throw new Error('Pilih minimal 1 material yang terpakai');
-      }
 
       let flyerUrls: string[] = [];
       let ratingUrl: string | null = null;
       let executionUrls: string[] = [];
 
-      if (flyerFiles.length > 0) {
-        flyerUrls = await handleFileUpload(flyerFiles);
+      if (values.flyerFiles.length > 0) {
+        flyerUrls = await handleFileUpload(values.flyerFiles);
       }
-      if (ratingFile) {
-        const ratingUrls = await handleFileUpload([ratingFile]);
+      if (values.ratingFile) {
+        const ratingUrls = await handleFileUpload([values.ratingFile]);
         ratingUrl = ratingUrls[0] || null;
       }
-      if (executionFiles.length > 0) {
-        executionUrls = await handleFileUpload(executionFiles);
+      if (values.executionFiles.length > 0) {
+        executionUrls = await handleFileUpload(values.executionFiles);
       }
 
       const payload = {
@@ -230,7 +234,7 @@ export default function Sps4Form() {
         <CardHeader className="border-b pb-3 mb-4">
           <CardTitle className="text-sm font-semibold uppercase tracking-wider flex items-center gap-2">
             <FileText className="h-4 w-4 text-muted-foreground" />
-            1. Detail Laporan Utama
+            Detail Laporan Utama
           </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-5">
@@ -433,18 +437,26 @@ export default function Sps4Form() {
           <div>
             <CardTitle className="text-sm font-semibold uppercase tracking-wider flex items-center gap-2">
               <Package className="h-4 w-4 text-muted-foreground" />
-              2. Daftar Material Terpakai
+              Daftar Material Terpakai
             </CardTitle>
             <CardDescription className="text-[11px] mt-0.5">
               Pilih dan tentukan jumlah material yang digunakan pada lokasi pekerjaan.
             </CardDescription>
           </div>
           <div className="text-xs font-mono px-2.5 py-1 rounded-full bg-muted border text-foreground font-semibold">
-            {Object.keys(materialQuantities).length} item dipilih
+            {Object.keys(materials).length} item dipilih
           </div>
         </CardHeader>
         
         <CardContent className="space-y-5">
+          {/* Error Message for Materials */}
+          {errors.materials && (
+            <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{errors.materials.message}</span>
+            </div>
+          )}
+
           {/* Material Search Filter */}
           <div className="relative">
             <Input
@@ -458,20 +470,20 @@ export default function Sps4Form() {
           </div>
 
           {/* Selected Summary Pills */}
-          {Object.keys(materialQuantities).length > 0 && (
+          {Object.keys(materials).length > 0 && (
             <div className="flex flex-wrap gap-2 p-3 rounded-xl bg-muted/50 border">
-              {Object.entries(materialQuantities).map(([name, qty]) => (
+              {Object.entries(materials).map(([name, qty]) => (
                 <span
                   key={name}
                   className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-primary text-primary-foreground text-xs font-medium"
                 >
                   <span>{name}</span>
                   <span className="bg-white/20 px-1.5 py-0.5 rounded text-[10px] font-bold">
-                    x{qty}
+                    x{qty as number}
                   </span>
                   <button
                     type="button"
-                    onClick={() => handleQuantityChange(name, -qty)}
+                    onClick={() => handleQuantityChange(name, -(qty as number))}
                     className="hover:text-destructive-foreground transition-colors ml-1"
                   >
                     &times;
@@ -484,7 +496,7 @@ export default function Sps4Form() {
           {/* Material Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1">
             {filteredMaterials.map((mat) => {
-              const qty = materialQuantities[mat] || 0;
+              const qty = (materials[mat] as number) || 0;
               return (
                 <div
                   key={mat}
@@ -536,7 +548,7 @@ export default function Sps4Form() {
         <CardHeader className="border-b pb-3 mb-4">
           <CardTitle className="text-sm font-semibold uppercase tracking-wider flex items-center gap-2">
             <Upload className="h-4 w-4 text-muted-foreground" />
-            3. Upload Eviden Bukti Laporan
+            Upload Eviden Bukti Laporan
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -552,12 +564,17 @@ export default function Sps4Form() {
               type="file"
               multiple
               accept="image/*,.pdf"
-              onChange={(e) => setFlyerFiles(Array.from(e.target.files || []))}
+              onChange={(e) => {
+                setValue('flyerFiles', Array.from(e.target.files || []), { shouldValidate: true });
+              }}
               className="text-xs cursor-pointer h-auto py-2"
             />
-            {flyerFiles.length > 0 && (
+            {errors.flyerFiles && (
+              <p className="text-[10px] text-destructive mt-2">{errors.flyerFiles.message}</p>
+            )}
+            {flyerFiles.length > 0 && !errors.flyerFiles && (
                <p className="text-[11px] font-mono mt-2">
-                {flyerFiles.length} file dipilih: {flyerFiles.map((f) => f.name).join(', ')}
+                {flyerFiles.length} file dipilih: {flyerFiles.map((f: any) => f.name).join(', ')}
               </p>
             )}
           </div>
@@ -574,12 +591,14 @@ export default function Sps4Form() {
             <Input
               type="file"
               accept="image/*,.pdf"
-              onChange={(e) => setRatingFile(e.target.files?.[0] || null)}
+              onChange={(e) => {
+                setValue('ratingFile', e.target.files?.[0] || null, { shouldValidate: true });
+              }}
               className="text-xs cursor-pointer h-auto py-2"
             />
             {ratingFile && (
               <p className="text-[11px] font-mono mt-2">
-                File dipilih: {ratingFile.name}
+                File dipilih: {(ratingFile as File).name}
               </p>
             )}
           </div>
@@ -596,12 +615,17 @@ export default function Sps4Form() {
               type="file"
               multiple
               accept="image/*,.pdf"
-              onChange={(e) => setExecutionFiles(Array.from(e.target.files || []))}
+              onChange={(e) => {
+                setValue('executionFiles', Array.from(e.target.files || []), { shouldValidate: true });
+              }}
               className="text-xs cursor-pointer h-auto py-2"
             />
-            {executionFiles.length > 0 && (
+            {errors.executionFiles && (
+              <p className="text-[10px] text-destructive mt-2">{errors.executionFiles.message}</p>
+            )}
+            {executionFiles.length > 0 && !errors.executionFiles && (
               <p className="text-[11px] font-mono mt-2">
-                {executionFiles.length} file dipilih: {executionFiles.map((f) => f.name).join(', ')}
+                {executionFiles.length} file dipilih: {executionFiles.map((f: any) => f.name).join(', ')}
               </p>
             )}
           </div>
