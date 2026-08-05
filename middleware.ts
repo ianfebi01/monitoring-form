@@ -1,7 +1,7 @@
 import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
 
-const publicPages = ['/login', '/sps4/new', '/material-usage/new', '/api/upload'];
+const publicPages = ['/login', '/sps4/new', '/material-usage/new', '/api/upload', '/privacy-policy'];
 const publicApiPostRoutes = ['/api/sps4', '/api/material-usage'];
 
 export default withAuth(
@@ -40,8 +40,8 @@ export const config = {
      * Match all request paths except for the ones starting with:
      * - _next/static (static files)
      * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
+     * - favicon.ico, icon.png, icon.svg, apple-icon.png, apple-icon.jpg (favicon files)
      */
-    '/((?!_next/static|_next/image|favicon.ico).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icon.*|apple-icon.*).*)',
   ],
 };
