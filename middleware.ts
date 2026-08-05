@@ -1,29 +1,43 @@
+import { withAuth } from 'next-auth/middleware';
 import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
 
-// Authentication middleware is currently commented out as requested.
-// To re-enable authentication, uncomment the NextAuth middleware block below.
+const publicPages = ['/login', '/sps4/new', '/material-usage/new', '/api/upload'];
+const publicApiPostRoutes = ['/api/sps4', '/api/material-usage'];
 
-/*
-import { withAuth } from "next-auth/middleware";
-
-export default withAuth({
-  callbacks: {
-    authorized: ({ token }) => !!token,
+export default withAuth(
+  function middleware(req) {
+    return NextResponse.next();
   },
-});
-*/
+  {
+    callbacks: {
+      authorized: ({ req, token }) => {
+        const path = req.nextUrl.pathname;
 
-export function middleware(request: NextRequest) {
-  // Allow all requests through without authentication checks
-  return NextResponse.next();
-}
+        // Allow public pages
+        if (publicPages.includes(path)) {
+          return true;
+        }
+
+        // Allow POST requests to specific API routes
+        if (req.method === 'POST' && publicApiPostRoutes.some((route) => path.startsWith(route))) {
+          return true;
+        }
+
+        // Require auth for everything else
+        return !!token;
+      },
+    },
+    pages: {
+      signIn: '/login',
+      error: '/login',
+    },
+  }
+);
 
 export const config = {
   matcher: [
     /*
      * Match all request paths except for the ones starting with:
-     * - api/upload (if public)
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)

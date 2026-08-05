@@ -14,21 +14,18 @@ services:
       PORT: 3000
 
   database:
-    image: postgres:16
+    image: mongo:latest
+    container_name: monitoring-form-db
     environment:
-      PGDATA: /var/lib/postgresql/data/pgdata
-      DATABASE_HOST: database
-      POSTGRES_DB: ${POSTGRES_DATABASE:-monitoring_form}
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      MONGO_INITDB_DATABASE: ${POSTGRES_DATABASE:-monitoring_form}
     ports:
-      - "5431:5432"
+      - "27017:27017"
     networks:
       - proxy
       - database
     restart: unless-stopped
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db_data:/data/db
 
 networks:
   proxy:

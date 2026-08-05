@@ -19,6 +19,16 @@ import {
 } from 'lucide-react';
 import ExcelJS from 'exceljs';
 import { cn } from '@/lib/utils';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -96,96 +106,92 @@ export default function DataTable<TData, TValue>({
       {/* Top Toolbar */}
       <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-navy-light" />
-          <input
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
             type="text"
             value={globalFilter ?? ''}
             onChange={(e) => setGlobalFilter(e.target.value)}
             placeholder={searchPlaceholder}
-            className="w-full pl-9 pr-4 py-2 bg-white border border-navy/15 rounded-xl text-xs text-navy placeholder:text-navy-light/60 focus:outline-none focus:border-navy focus:ring-1 focus:ring-navy transition-all shadow-xs"
+            className="pl-9 w-full"
           />
         </div>
 
         <div className="flex items-center gap-2">
           {renderToolbar}
 
-          <button
+          <Button
+            variant="outline"
             onClick={exportToExcel}
-            className="button button-secondary"
             title="Export Excel"
+            className="gap-2 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 border-emerald-200"
           >
-            <FileSpreadsheet className="h-4 w-4 text-emerald-500" />
-            <span>Export XLSX</span>
-          </button>
+            <FileSpreadsheet className="h-4 w-4" />
+            <span className="hidden sm:inline">Export XLSX</span>
+          </Button>
         </div>
       </div>
 
       {/* Table Container */}
-      <div className="rounded-xl border border-navy/15 bg-white overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full caption-bottom text-sm">
-            <thead className="[&_tr]:border-b border-navy/10 text-navy">
-              {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id} className="border-b border-navy/10 transition-colors hover:bg-navy/5 data-[state=selected]:bg-navy/10">
-                  {headerGroup.headers.map((header) => (
-                    <th key={header.id} className="h-12 px-4 text-left align-middle font-medium text-navy has-[[role=checkbox]]:pr-0">
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                    </th>
-                  ))}
-                </tr>
-              ))}
-            </thead>
-            <tbody className="[&_tr:last-child]:border-0 bg-white text-navy">
-              {table.getRowModel().rows?.length ? (
-                table.getRowModel().rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    onClick={() => onRowClick && onRowClick(row.original)}
-                    className={cn(
-                      'border-b border-navy/10 transition-colors hover:bg-navy/5 data-[state=selected]:bg-navy/10',
-                      onRowClick && 'cursor-pointer'
-                    )}
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="p-4 align-middle has-[[role=checkbox]]:pr-0">
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext()
+      <div className="rounded-xl border bg-card">
+        <Table>
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <TableHead key={header.id}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
                         )}
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              ) : (
-                <tr className="border-b border-navy/10 transition-colors hover:bg-navy/5 data-[state=selected]:bg-navy/10">
-                  <td
-                    colSpan={columns.length}
-                    className="h-24 text-center align-middle text-navy-light/70"
-                  >
-                    No records found matching your filters.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows?.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  onClick={() => onRowClick && onRowClick(row.original)}
+                  className={cn(onRowClick && 'cursor-pointer hover:bg-muted/50')}
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-24 text-center"
+                >
+                  No records found matching your filters.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
 
         {/* Bottom Pagination */}
-        <div className="px-4 py-3 flex items-center justify-between text-xs text-navy-light bg-white">
+        <div className="px-4 py-3 border-t flex items-center justify-between text-xs text-muted-foreground">
           <div>
             Showing{' '}
-            <span className="font-semibold text-navy">
+            <span className="font-semibold text-foreground">
               {table.getState().pagination.pageIndex *
                 table.getState().pagination.pageSize +
                 1}
             </span>{' '}
             to{' '}
-            <span className="font-semibold text-navy">
+            <span className="font-semibold text-foreground">
               {Math.min(
                 (table.getState().pagination.pageIndex + 1) *
                   table.getState().pagination.pageSize,
@@ -193,31 +199,35 @@ export default function DataTable<TData, TValue>({
               )}
             </span>{' '}
             of{' '}
-            <span className="font-semibold text-navy">
+            <span className="font-semibold text-foreground">
               {table.getFilteredRowModel().rows.length}
             </span>{' '}
             entries
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
-              className="p-1.5 rounded-lg border border-navy/15 bg-white text-navy disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white-secondary transition-colors"
             >
               <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="text-navy font-mono text-[11px]">
+            </Button>
+            <span className="font-medium text-foreground mx-2">
               Page {table.getState().pagination.pageIndex + 1} of{' '}
               {table.getPageCount() || 1}
             </span>
-            <button
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
-              className="p-1.5 rounded-lg border border-navy/15 bg-white text-navy disabled:opacity-40 disabled:cursor-not-allowed hover:bg-white-secondary transition-colors"
             >
               <ChevronRight className="h-4 w-4" />
-            </button>
+            </Button>
           </div>
         </div>
       </div>

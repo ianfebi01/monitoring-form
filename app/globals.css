@@ -9,7 +9,8 @@
   /* Colors from bulb-api / on-off */
   --color-navy: #14213d;
   --color-navy-secondary: #1f3a68;
-  --color-navy-light: #434d64;
+  --color-navy-light: #3b5b92;
+  --color-blue: #2196f3;
   --color-white: #ffffff;
   --color-white-secondary: #f4f6fb;
   --color-navy-overlay: rgba(20, 33, 61, 0.4);
@@ -41,33 +42,6 @@
   }
   html {
     @apply font-sans;
-  }
-}
-
-@layer components {
-  /* Solid Component Classes */
-  .button {
-    @apply px-4 py-2 text-xs font-normal flex items-center justify-center gap-2 rounded-lg border border-transparent transition-all duration-200 w-fit cursor-pointer active:scale-95;
-  }
-
-  .button-primary {
-    @apply bg-navy text-white hover:shadow-md;
-  }
-
-  .button-secondary {
-    @apply bg-white text-navy border border-navy/15 hover:bg-white hover:shadow-md;
-  }
-
-  .button-outline {
-    @apply bg-transparent text-navy border border-navy hover:bg-navy hover:text-white;
-  }
-
-  .glass-card {
-    @apply bg-white border border-navy/12 shadow-[0_2px_10px_rgba(20,33,61,0.04)];
-  }
-
-  .glass-card-hover {
-    @apply transition-all duration-200 ease-in-out hover:border-navy-light hover:shadow-[0_8px_20px_rgba(20,33,61,0.08)];
   }
 }
 

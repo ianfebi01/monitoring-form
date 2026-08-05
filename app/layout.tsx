@@ -1,10 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import Sidebar from '@/components/Layouts/Sidebar';
-import { Geist } from "next/font/google";
-import { cn } from "@/lib/utils";
-
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+import Providers from '@/components/Providers';
 
 export const metadata: Metadata = {
   title: 'Monitoring Form | SPS4 & Pemakaian Material',
@@ -17,12 +13,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={cn("font-sans", geist.variable)}>
-      <body className="bg-white text-navy flex min-h-screen font-primary">
-        <Sidebar />
-        <main className="flex-1 flex flex-col min-w-0 overflow-y-auto bg-white">
-          {children}
-        </main>
+    <html lang="en">
+      <body className="bg-white text-navy font-primary">
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

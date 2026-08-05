@@ -3,16 +3,19 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useSession, signOut } from 'next-auth/react';
 import {
   LayoutDashboard,
   ClipboardList,
   Boxes,
-  PlusCircle,
-  FileSpreadsheet,
   Zap,
   ChevronRight,
+  LogOut,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 
 interface NavItem {
   title: string;
@@ -34,25 +37,16 @@ const navItems: NavItem[] = [
     badge: 'Form 1',
   },
   {
-    title: 'New SPS4 Submission',
-    href: '/sps4/new',
-    icon: PlusCircle,
-  },
-  {
     title: 'Pemakaian Material',
     href: '/material-usage',
     icon: Boxes,
     badge: 'Form 2',
   },
-  {
-    title: 'New Material Entry',
-    href: '/material-usage/new',
-    icon: FileSpreadsheet,
-  },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const { data: session } = useSession();
 
   return (
     <aside className="w-64 border-r border-navy/10 bg-navy text-white flex flex-col h-screen sticky top-0 z-30 shadow-xl">
@@ -120,19 +114,33 @@ export default function Sidebar() {
       </div>
 
       {/* Footer Profile */}
-      <div className="p-4 border-t border-navy-secondary/60 bg-navy-secondary/30">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-full bg-navy-light/30 border border-white/20 flex items-center justify-center text-xs font-medium text-white">
-              IF
-            </div>
-            <div>
-              <p className="text-xs font-medium text-white">ianfebi01</p>
-              <p className="text-[10px] text-white/60 font-mono">auth disabled</p>
-            </div>
+      <div className="p-4 border-t border-navy-secondary/60 bg-navy-secondary/30 flex flex-col gap-3">
+        <div className="flex items-center gap-3">
+          <Avatar className="h-9 w-9 border border-white/20">
+            <AvatarImage src={session?.user?.image || ''} />
+            <AvatarFallback className="bg-navy-light text-white text-xs">
+              {session?.user?.name?.charAt(0) || 'U'}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col overflow-hidden">
+            <p className="text-xs font-medium text-white truncate">
+              {session?.user?.name || 'Admin User'}
+            </p>
+            <p className="text-[10px] text-white/60 truncate">
+              {session?.user?.email || 'admin@example.com'}
+            </p>
           </div>
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" title="System Operational" />
         </div>
+        <Separator className="bg-white/10" />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full justify-start text-white/80 hover:text-white hover:bg-white/10 text-xs"
+          onClick={() => signOut({ callbackUrl: '/login' })}
+        >
+          <LogOut className="h-4 w-4 mr-2" />
+          Sign Out
+        </Button>
       </div>
     </aside>
   );

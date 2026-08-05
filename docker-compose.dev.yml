@@ -1,19 +1,16 @@
 services:
   database:
-    image: postgres:16
+    image: mongo:latest
     container_name: monitoring-form-db
     environment:
-      PGDATA: /var/lib/postgresql/data/pgdata
-      POSTGRES_DB: ${POSTGRES_DATABASE:-monitoring_form}
-      POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      MONGO_INITDB_DATABASE: monitoring_form
     ports:
-      - "5431:5432"
+      - "27017:27017"
     networks:
       - database
     restart: unless-stopped
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - db_data:/data/db
     deploy:
       resources:
         limits:
