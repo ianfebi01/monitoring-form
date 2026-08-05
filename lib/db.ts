@@ -1,5 +1,9 @@
 import { MongoClient, Db } from 'mongodb';
 
+if (!process.env.MONGODB_URI && process.env.NODE_ENV === 'production') {
+  throw new Error('Please define the MONGODB_URI environment variable. If using Vercel, ensure the MongoDB Atlas integration is connected.');
+}
+
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/monitoring_form';
 
 let client: MongoClient;
