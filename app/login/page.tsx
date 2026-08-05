@@ -1,10 +1,27 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { AlertCircle } from "lucide-react";
+
+function LoginErrorAlert() {
+  const searchParams = useSearchParams();
+  const error = searchParams.get("error");
+  
+  if (error === "AccessDenied") {
+    return (
+      <div className="mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm flex items-start gap-3 max-w-md">
+        <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+        <span>Akses ditolak. Email Anda tidak terdaftar dalam daftar administrator yang diizinkan.</span>
+      </div>
+    );
+  }
+  return null;
+}
 
 export default function LoginPage() {
   return (
@@ -50,6 +67,9 @@ export default function LoginPage() {
       {/* Right Panel */}
       <div className="flex-1 flex flex-col justify-center px-8 md:px-24 bg-[#F2F3F5]">
         <div className="max-w-2xl">
+          <Suspense fallback={null}>
+            <LoginErrorAlert />
+          </Suspense>
           <h2 className="text-[3.5rem] font-light text-[#1a1a24] mb-8 leading-[1.1] tracking-tight">
             Manajemen Dashboard <br />
             untuk <span className="text-navy font-medium">Sistem SPS4.</span>

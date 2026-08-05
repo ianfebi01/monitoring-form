@@ -11,6 +11,7 @@ import {
   Zap,
   ChevronRight,
   LogOut,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -41,6 +42,12 @@ const navItems: NavItem[] = [
     href: "/material-usage",
     icon: Boxes,
     badge: "Form 2",
+  },
+  {
+    title: "Manajemen Admin",
+    href: "/settings/users",
+    icon: Users,
+    badge: "Admin",
   },
 ];
 
