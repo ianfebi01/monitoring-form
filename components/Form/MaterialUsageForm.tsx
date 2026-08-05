@@ -49,11 +49,13 @@ export default function MaterialUsageForm() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const {
     register,
     control,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -98,15 +100,47 @@ export default function MaterialUsageForm() {
       if (!res.ok) throw new Error(data.error || 'Failed to record material usage');
 
       setSuccessMsg('Form Pemakaian Material berhasil disimpan!');
-      setTimeout(() => {
-        router.push('/material-usage');
-      }, 1200);
+      setIsSubmitted(true);
     } catch (err: any) {
       setErrorMsg(err.message || 'Terjadi kesalahan saat menyimpan data');
     } finally {
       setLoading(false);
     }
   };
+
+  if (isSubmitted) {
+    return (
+      <div className="flex flex-col items-center justify-center space-y-6 max-w-2xl mx-auto pb-12 mt-12">
+        <div className="h-24 w-24 bg-emerald-100 rounded-full flex items-center justify-center">
+          <CheckCircle2 className="h-12 w-12 text-emerald-600" />
+        </div>
+        <div className="text-center space-y-2">
+          <h2 className="text-2xl font-bold text-navy">Berhasil Terkirim!</h2>
+          <p className="text-muted-foreground max-w-md mx-auto">
+            {successMsg || 'Form Anda telah berhasil disimpan ke dalam sistem.'}
+          </p>
+        </div>
+        <div className="flex gap-4 pt-6">
+          <Button
+            onClick={() => {
+              setIsSubmitted(false);
+              setSuccessMsg('');
+              reset();
+            }}
+            className="px-8"
+          >
+            Isi Form Lagi
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => router.push('/')}
+          >
+            Ke Beranda
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 max-w-2xl mx-auto pb-12">

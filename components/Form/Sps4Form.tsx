@@ -68,6 +68,7 @@ export default function Sps4Form() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const {
     register,
@@ -75,6 +76,7 @@ export default function Sps4Form() {
     handleSubmit,
     watch,
     setValue,
+    reset,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -205,9 +207,7 @@ export default function Sps4Form() {
       if (!res.ok) throw new Error(data.error || 'Failed to submit report');
 
       setSuccessMsg('Form Implementasi SPS4 berhasil dikirim!');
-      setTimeout(() => {
-        router.push('/sps4');
-      }, 1200);
+      setIsSubmitted(true);
     } catch (err: any) {
       setErrorMsg(err.message || 'Terjadi kesalahan saat pengiriman form');
     } finally {
@@ -218,6 +218,40 @@ export default function Sps4Form() {
   const filteredMaterials = MATERIAL_LIST.filter((item) =>
     item.toLowerCase().includes(materialSearch.toLowerCase())
   );
+
+  if (isSubmitted) {
+    return (
+      <div className="flex flex-col items-center justify-center space-y-6 max-w-2xl mx-auto pb-12 mt-12">
+        <div className="h-24 w-24 bg-emerald-100 rounded-full flex items-center justify-center">
+          <CheckCircle2 className="h-12 w-12 text-emerald-600" />
+        </div>
+        <div className="text-center space-y-2">
+          <h2 className="text-2xl font-bold text-navy">Berhasil Terkirim!</h2>
+          <p className="text-muted-foreground max-w-md mx-auto">
+            {successMsg || 'Form Anda telah berhasil disimpan ke dalam sistem.'}
+          </p>
+        </div>
+        <div className="flex gap-4 pt-6">
+          <Button
+            onClick={() => {
+              setIsSubmitted(false);
+              setSuccessMsg('');
+              reset();
+            }}
+            className="px-8"
+          >
+            Isi Form Lagi
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => router.push('/')}
+          >
+            Ke Beranda
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 max-w-2xl mx-auto pb-12">
