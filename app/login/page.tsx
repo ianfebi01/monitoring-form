@@ -53,9 +53,11 @@ export default function LoginPage() {
               <span className="text-white/80">Portal Admin & Log</span>
             </div>
             <div className="grid grid-cols-[100px_1fr] gap-4 text-[11px] font-mono uppercase tracking-wider">
-              <span className="text-white/40">STACK</span>
+              <span className="text-white/40">KEBIJAKAN</span>
               <span className="text-white/80">
-                Next.js / MongoDB / Tailwind
+                <Link href="/privacy-policy" className="hover:text-white hover:underline transition-colors">
+                  Privacy Policy
+                </Link>
               </span>
             </div>
           </div>
