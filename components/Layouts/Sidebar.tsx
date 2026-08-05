@@ -27,27 +27,27 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   {
-    title: "Dashboard Overview",
-    href: "/",
-    icon: LayoutDashboard,
+    title : "Dashboard Overview",
+    href  : "/",
+    icon  : LayoutDashboard,
   },
   {
-    title: "Implementasi SPS4",
-    href: "/sps4",
-    icon: ClipboardList,
-    badge: "Form 1",
+    title : "Implementasi SPS4",
+    href  : "/sps4",
+    icon  : ClipboardList,
+    badge : "Form 1",
   },
   {
-    title: "Pemakaian Material",
-    href: "/material-usage",
-    icon: Boxes,
-    badge: "Form 2",
+    title : "Pemakaian Material",
+    href  : "/material-usage",
+    icon  : Boxes,
+    badge : "Form 2",
   },
   {
-    title: "Manajemen Admin",
-    href: "/settings/users",
-    icon: Users,
-    badge: "Admin",
+    title : "Manajemen Admin",
+    href  : "/settings/users",
+    icon  : Users,
+    badge : "Admin",
   },
 ];
 
@@ -74,7 +74,7 @@ export default function Sidebar() {
 
       {/* Navigation Menu */}
       <div className="flex-1 py-6 px-3 space-y-1 overflow-y-auto bg-navy">
-        {navItems.map((item) => {
+        {navItems.map( ( item ) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
 
@@ -115,7 +115,7 @@ export default function Sidebar() {
               )}
             </Link>
           );
-        })}
+        } )}
       </div>
 
       {/* Footer Profile */}
@@ -124,7 +124,7 @@ export default function Sidebar() {
           <Avatar className="h-9 w-9 border border-white/20">
             <AvatarImage src={session?.user?.image || ""} />
             <AvatarFallback className="bg-navy-light text-white text-xs">
-              {session?.user?.name?.charAt(0) || "U"}
+              {session?.user?.name?.charAt( 0 ) || "U"}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col overflow-hidden">
@@ -141,7 +141,7 @@ export default function Sidebar() {
           variant="ghost"
           size="sm"
           className="w-full justify-start text-white/80 hover:text-white hover:bg-white/10 text-xs"
-          onClick={() => signOut({ callbackUrl: "/login" })}
+          onClick={() => signOut( { callbackUrl : "/login" } )}
         >
           <LogOut className="h-4 w-4 mr-2" />
           Sign Out

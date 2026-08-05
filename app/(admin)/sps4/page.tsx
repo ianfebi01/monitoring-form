@@ -44,118 +44,126 @@ interface Sps4Report {
 }
 
 export default function Sps4ListPage() {
-  const [reports, setReports] = useState<Sps4Report[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [selectedReport, setSelectedReport] = useState<Sps4Report | null>(null);
+  const [reports, setReports] = useState<Sps4Report[]>( [] );
+  const [loading, setLoading] = useState( true );
+  const [selectedReport, setSelectedReport] = useState<Sps4Report | null>( null );
 
   const fetchReports = async () => {
-    setLoading(true);
+    setLoading( true );
     try {
-      const res = await fetch('/api/sps4');
-      if (res.ok) {
+      const res = await fetch( '/api/sps4' );
+      if ( res.ok ) {
         const json = await res.json();
-        setReports(json.data || []);
+        setReports( json.data || [] );
       }
-    } catch (err) {
-      console.error('Error loading SPS4 data:', err);
+    } catch ( err ) {
+      console.error( 'Error loading SPS4 data:', err );
     } finally {
-      setLoading(false);
+      setLoading( false );
     }
   };
 
-  useEffect(() => {
+  useEffect( () => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchReports();
-  }, []);
+  }, [] );
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Apakah Anda yakin ingin menghapus laporan ini?')) return;
+  const handleDelete = async ( id: string ) => {
+    if ( !confirm( 'Apakah Anda yakin ingin menghapus laporan ini?' ) ) return;
     try {
-      const res = await fetch(`/api/sps4/${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        setReports((prev) => prev.filter((r) => r.id !== id));
-        if (selectedReport?.id === id) setSelectedReport(null);
+      const res = await fetch( `/api/sps4/${id}`, { method : 'DELETE' } );
+      if ( res.ok ) {
+        setReports( ( prev ) => prev.filter( ( r ) => r.id !== id ) );
+        if ( selectedReport?.id === id ) setSelectedReport( null );
       }
-    } catch (err) {
-      console.error('Error deleting report:', err);
+    } catch ( err ) {
+      console.error( 'Error deleting report:', err );
     }
   };
 
   const columns: ColumnDef<Sps4Report>[] = [
     {
-      accessorKey: 'report_date',
-      header: 'Tanggal',
-      cell: ({ row }) => (
+      accessorKey : 'report_date',
+      header      : 'Tanggal',
+      cell        : ( { row } ) => (
         <span className="font-mono font-medium">
-          {format(new Date(row.original.report_date), 'yyyy-MM-dd')}
+          {format( new Date( row.original.report_date ), 'yyyy-MM-dd' )}
         </span>
       ),
     },
     {
-      accessorKey: 'shift',
-      header: 'Shift',
-      cell: ({ row }) => {
+      accessorKey : 'shift',
+      header      : 'Shift',
+      cell        : ( { row } ) => {
         const s = row.original.shift;
         const variant = s === 'P' ? 'default' : s === 'S' ? 'secondary' : 'destructive';
+        
         return (
-          <Badge variant={variant} className="font-mono text-[10px]">
+          <Badge variant={variant}
+            className="font-mono text-[10px]"
+          >
             {s === 'P' ? 'Pagi (P)' : s === 'S' ? 'Siang (S)' : 'Malam (M)'}
           </Badge>
         );
       },
     },
     {
-      accessorKey: 'report_number',
-      header: 'No Laporan',
-      cell: ({ row }) => (
+      accessorKey : 'report_number',
+      header      : 'No Laporan',
+      cell        : ( { row } ) => (
         <span className="font-mono font-semibold">
           {row.original.report_number}
         </span>
       ),
     },
     {
-      accessorKey: 'subject',
-      header: 'Perihal',
-      cell: ({ row }) => (
-        <div className="max-w-xs truncate" title={row.original.subject}>
+      accessorKey : 'subject',
+      header      : 'Perihal',
+      cell        : ( { row } ) => (
+        <div className="max-w-xs truncate"
+          title={row.original.subject}
+        >
           {row.original.subject}
         </div>
       ),
     },
     {
-      accessorKey: 'post',
-      header: 'Posko',
-      cell: ({ row }) => (
-        <Badge variant="outline" className="font-semibold">
+      accessorKey : 'post',
+      header      : 'Posko',
+      cell        : ( { row } ) => (
+        <Badge variant="outline"
+          className="font-semibold"
+        >
           {row.original.post}
         </Badge>
       ),
     },
     {
-      accessorKey: 'team',
-      header: 'Regu',
-      cell: ({ row }) => (
+      accessorKey : 'team',
+      header      : 'Regu',
+      cell        : ( { row } ) => (
         <span className="text-muted-foreground text-[11px]">{row.original.team}</span>
       ),
     },
     {
-      accessorKey: 'reported_via',
-      header: 'Lapor Via',
-      cell: ({ row }) => (
+      accessorKey : 'reported_via',
+      header      : 'Lapor Via',
+      cell        : ( { row } ) => (
         <span className="text-muted-foreground font-mono text-[11px]">
           {row.original.reported_via}
         </span>
       ),
     },
     {
-      id: 'actions',
-      header: 'Actions',
-      cell: ({ row }) => (
+      id     : 'actions',
+      header : 'Actions',
+      cell   : ( { row } ) => (
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
             size="icon"
             className="h-7 w-7"
-            onClick={() => setSelectedReport(row.original)}
+            onClick={() => setSelectedReport( row.original )}
             title="View Details"
           >
             <Eye className="h-3.5 w-3.5" />
@@ -164,7 +172,7 @@ export default function Sps4ListPage() {
             variant="destructive"
             size="icon"
             className="h-7 w-7"
-            onClick={() => handleDelete(row.original.id)}
+            onClick={() => handleDelete( row.original.id )}
             title="Delete Record"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -189,7 +197,9 @@ export default function Sps4ListPage() {
           exportFileName="Implementasi_SPS4_Export"
           renderToolbar={
             <Button asChild>
-              <Link href="/sps4/new" target="_blank">
+              <Link href="/sps4/new"
+                target="_blank"
+              >
                 <PlusCircle className="h-4 w-4 mr-2" />
                 Form SPS4 Baru
               </Link>
@@ -199,7 +209,9 @@ export default function Sps4ListPage() {
       </div>
 
       {/* Detail Modal */}
-      <Dialog open={!!selectedReport} onOpenChange={(open) => !open && setSelectedReport(null)}>
+      <Dialog open={!!selectedReport}
+        onOpenChange={( open ) => !open && setSelectedReport( null )}
+      >
         <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
           <DialogHeader className="border-b pb-4">
             <div className="flex items-center gap-3">
@@ -224,7 +236,7 @@ export default function Sps4ListPage() {
                   <div>
                     <span className="text-muted-foreground block text-xs">Tanggal:</span>
                     <span className="font-mono font-semibold">
-                      {format(new Date(selectedReport.report_date), 'yyyy-MM-dd')}
+                      {format( new Date( selectedReport.report_date ), 'yyyy-MM-dd' )}
                     </span>
                   </div>
                   <div>
@@ -233,8 +245,8 @@ export default function Sps4ListPage() {
                       {selectedReport.shift === 'P'
                         ? 'Pagi'
                         : selectedReport.shift === 'S'
-                        ? 'Siang'
-                        : 'Malam'}
+                          ? 'Siang'
+                          : 'Malam'}
                     </span>
                   </div>
                   <div>
@@ -262,11 +274,14 @@ export default function Sps4ListPage() {
                     Material Terpakai ({selectedReport.materials?.length || 0} items)
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                    {selectedReport.materials?.map((m, idx) => (
-                      <Badge key={idx} variant="default" className="font-mono">
+                    {selectedReport.materials?.map( ( m, idx ) => (
+                      <Badge key={idx}
+                        variant="default"
+                        className="font-mono"
+                      >
                         {m.name} <strong className="ml-1 opacity-80">x{m.quantity}</strong>
                       </Badge>
-                    ))}
+                    ) )}
                   </div>
                 </div>
 
@@ -289,7 +304,7 @@ export default function Sps4ListPage() {
                   {selectedReport.safety_flyer_evidences?.length > 0 && (
                     <p>
                       Flyer Keselamatan ({selectedReport.safety_flyer_evidences.length} files):{' '}
-                      {selectedReport.safety_flyer_evidences.map((url, i) => (
+                      {selectedReport.safety_flyer_evidences.map( ( url, i ) => (
                         <a
                           key={i}
                           href={url}
@@ -299,13 +314,13 @@ export default function Sps4ListPage() {
                         >
                           File #{i + 1}
                         </a>
-                      ))}
+                      ) )}
                     </p>
                   )}
                   {selectedReport.sps4_execution_evidences?.length > 0 && (
                     <p>
                       Pelaksanaan SPS4 ({selectedReport.sps4_execution_evidences.length} files):{' '}
-                      {selectedReport.sps4_execution_evidences.map((url, i) => (
+                      {selectedReport.sps4_execution_evidences.map( ( url, i ) => (
                         <a
                           key={i}
                           href={url}
@@ -315,7 +330,7 @@ export default function Sps4ListPage() {
                         >
                           File #{i + 1}
                         </a>
-                      ))}
+                      ) )}
                     </p>
                   )}
                 </div>
@@ -324,7 +339,7 @@ export default function Sps4ListPage() {
           </ScrollArea>
 
           <div className="flex justify-end pt-4 border-t">
-            <Button onClick={() => setSelectedReport(null)}>
+            <Button onClick={() => setSelectedReport( null )}>
               Tutup
             </Button>
           </div>

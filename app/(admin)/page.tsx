@@ -22,25 +22,25 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 
 export default function DashboardPage() {
-  const [stats, setStats] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<any>( null );
+  const [loading, setLoading] = useState( true );
 
-  useEffect(() => {
+  useEffect( () => {
     async function fetchStats() {
       try {
-        const res = await fetch('/api/stats');
-        if (res.ok) {
+        const res = await fetch( '/api/stats' );
+        if ( res.ok ) {
           const data = await res.json();
-          setStats(data);
+          setStats( data );
         }
-      } catch (err) {
-        console.error('Failed to load dashboard stats:', err);
+      } catch ( err ) {
+        console.error( 'Failed to load dashboard stats:', err );
       } finally {
-        setLoading(false);
+        setLoading( false );
       }
     }
     fetchStats();
-  }, []);
+  }, [] );
 
   return (
     <div className="flex-1 pb-12">
@@ -158,14 +158,23 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex items-center gap-3 w-full sm:w-auto">
-              <Button asChild className="flex-1 sm:flex-initial">
-                <Link href="/sps4/new" target="_blank">
+              <Button asChild
+                className="flex-1 sm:flex-initial"
+              >
+                <Link href="/sps4/new"
+                  target="_blank"
+                >
                   <PlusCircle className="h-4 w-4 mr-2" />
                   Form SPS4
                 </Link>
               </Button>
-              <Button asChild variant="secondary" className="flex-1 sm:flex-initial">
-                <Link href="/material-usage/new" target="_blank">
+              <Button asChild
+                variant="secondary"
+                className="flex-1 sm:flex-initial"
+              >
+                <Link href="/material-usage/new"
+                  target="_blank"
+                >
                   <FileSpreadsheet className="h-4 w-4 mr-2" />
                   Form Material
                 </Link>

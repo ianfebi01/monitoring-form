@@ -5,21 +5,21 @@ const publicPages = ['/login', '/sps4/new', '/material-usage/new', '/api/upload'
 const publicApiPostRoutes = ['/api/sps4', '/api/material-usage'];
 
 export default withAuth(
-  function middleware(req) {
+  function middleware( req ) {
     return NextResponse.next();
   },
   {
-    callbacks: {
-      authorized: ({ req, token }) => {
+    callbacks : {
+      authorized : ( { req, token } ) => {
         const path = req.nextUrl.pathname;
 
         // Allow public pages
-        if (publicPages.includes(path)) {
+        if ( publicPages.includes( path ) ) {
           return true;
         }
 
         // Allow POST requests to specific API routes
-        if (req.method === 'POST' && publicApiPostRoutes.some((route) => path.startsWith(route))) {
+        if ( req.method === 'POST' && publicApiPostRoutes.some( ( route ) => path.startsWith( route ) ) ) {
           return true;
         }
 
@@ -27,15 +27,15 @@ export default withAuth(
         return !!token;
       },
     },
-    pages: {
-      signIn: '/login',
-      error: '/login',
+    pages : {
+      signIn : '/login',
+      error  : '/login',
     },
   }
 );
 
 export const config = {
-  matcher: [
+  matcher : [
     /*
      * Match all request paths except for the ones starting with:
      * - _next/static (static files)

@@ -20,12 +20,12 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-const formSchema = z.object({
-  email: z
+const formSchema = z.object( {
+  email : z
     .string()
-    .min(1, "Email wajib diisi")
-    .email("Format email tidak valid"),
-});
+    .min( 1, "Email wajib diisi" )
+    .email( "Format email tidak valid" ),
+} );
 type FormValues = z.infer<typeof formSchema>;
 
 interface AllowedUser {
@@ -37,101 +37,104 @@ interface AllowedUser {
 
 export default function AdminManagementPage() {
   const { data: session } = useSession();
-  const [users, setUsers] = useState<AllowedUser[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<AllowedUser[]>( [] );
+  const [loading, setLoading] = useState( true );
 
   // Dialog state
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState( false );
+  const [adding, setAdding] = useState( false );
+  const [errorMsg, setErrorMsg] = useState( "" );
 
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: { email: "" },
-  });
-
-  useEffect(() => {
-    fetchUsers();
-  }, []);
+  } = useForm<FormValues>( {
+    resolver      : zodResolver( formSchema ),
+    defaultValues : { email : "" },
+  } );
 
   const fetchUsers = async () => {
-    setLoading(true);
+    setLoading( true );
     try {
-      const res = await fetch("/api/allowed-users");
-      if (res.ok) {
+      const res = await fetch( "/api/allowed-users" );
+      if ( res.ok ) {
         const data = await res.json();
-        setUsers(data);
+        setUsers( data );
       }
-    } catch (err) {
-      console.error("Failed to fetch users");
+    } catch ( err ) {
+      console.error( "Failed to fetch users" );
     } finally {
-      setLoading(false);
+      setLoading( false );
     }
   };
 
-  const handleAddUser = async (values: FormValues) => {
-    setErrorMsg("");
-    setAdding(true);
+  useEffect( () => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchUsers();
+  }, [] );
+
+  const handleAddUser = async ( values: FormValues ) => {
+    setErrorMsg( "" );
+    setAdding( true );
 
     try {
-      const res = await fetch("/api/allowed-users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: values.email }),
-      });
+      const res = await fetch( "/api/allowed-users", {
+        method  : "POST",
+        headers : { "Content-Type" : "application/json" },
+        body    : JSON.stringify( { email : values.email } ),
+      } );
 
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Gagal menambahkan admin");
+      if ( !res.ok ) {
+        throw new Error( data.error || "Gagal menambahkan admin" );
       }
 
       reset();
-      setIsAddDialogOpen(false);
+      setIsAddDialogOpen( false );
       fetchUsers();
-    } catch (err: any) {
-      setErrorMsg(err.message);
+    } catch ( err: any ) {
+      setErrorMsg( err.message );
     } finally {
-      setAdding(false);
+      setAdding( false );
     }
   };
 
-  const handleDelete = async (id: string, email: string) => {
-    if (email === session?.user?.email) {
-      alert("Anda tidak bisa menghapus akses Anda sendiri.");
+  const handleDelete = async ( id: string, email: string ) => {
+    if ( email === session?.user?.email ) {
+      alert( "Anda tidak bisa menghapus akses Anda sendiri." );
+      
       return;
     }
 
-    if (!confirm(`Apakah Anda yakin ingin menghapus akses untuk ${email}?`)) {
+    if ( !confirm( `Apakah Anda yakin ingin menghapus akses untuk ${email}?` ) ) {
       return;
     }
 
     try {
-      const res = await fetch(`/api/allowed-users/${id}`, {
-        method: "DELETE",
-      });
+      const res = await fetch( `/api/allowed-users/${id}`, {
+        method : "DELETE",
+      } );
 
-      if (!res.ok) {
+      if ( !res.ok ) {
         const data = await res.json();
-        throw new Error(data.error || "Gagal menghapus admin");
+        throw new Error( data.error || "Gagal menghapus admin" );
       }
 
       fetchUsers();
-    } catch (err: any) {
-      alert(err.message);
+    } catch ( err: any ) {
+      alert( err.message );
     }
   };
 
   const columns: ColumnDef<AllowedUser>[] = [
     {
-      accessorKey: "email",
-      header: "Alamat Email",
-      cell: ({ row }) => {
+      accessorKey : "email",
+      header      : "Alamat Email",
+      cell        : ( { row } ) => {
         const isSelf = row.original.email === session?.user?.email;
+        
         return (
           <div className="flex items-center gap-2">
             <span className="font-medium text-navy">{row.original.email}</span>
@@ -148,37 +151,40 @@ export default function AdminManagementPage() {
       },
     },
     {
-      accessorKey: "role",
-      header: "Role",
-      cell: ({ row }) => (
-        <Badge variant="secondary" className="capitalize">
+      accessorKey : "role",
+      header      : "Role",
+      cell        : ( { row } ) => (
+        <Badge variant="secondary"
+          className="capitalize"
+        >
           {row.original.role}
         </Badge>
       ),
     },
     {
-      accessorKey: "createdAt",
-      header: "Ditambahkan Pada",
-      cell: ({ row }) => {
-        return new Date(row.original.createdAt).toLocaleDateString("id-ID", {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        });
+      accessorKey : "createdAt",
+      header      : "Ditambahkan Pada",
+      cell        : ( { row } ) => {
+        return new Date( row.original.createdAt ).toLocaleDateString( "id-ID", {
+          day   : "numeric",
+          month : "long",
+          year  : "numeric",
+        } );
       },
     },
     {
-      id: "actions",
-      header: "Aksi",
-      cell: ({ row }) => {
+      id     : "actions",
+      header : "Aksi",
+      cell   : ( { row } ) => {
         const isSelf = row.original.email === session?.user?.email;
+        
         return (
           <div className="flex items-center gap-2">
             <Button
               variant="destructive"
               size="icon"
               className="h-7 w-7"
-              onClick={() => handleDelete(row.original._id, row.original.email)}
+              onClick={() => handleDelete( row.original._id, row.original.email )}
               title="Cabut Akses"
               disabled={isSelf}
             >
@@ -204,7 +210,7 @@ export default function AdminManagementPage() {
           searchPlaceholder="Cari email admin..."
           exportFileName="Daftar_Admin_Export"
           renderToolbar={
-            <Button onClick={() => setIsAddDialogOpen(true)}>
+            <Button onClick={() => setIsAddDialogOpen( true )}>
               <PlusCircle className="h-4 w-4 mr-2" />
               Tambah Admin Baru
             </Button>
@@ -212,7 +218,9 @@ export default function AdminManagementPage() {
         />
       </div>
 
-      <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+      <Dialog open={isAddDialogOpen}
+        onOpenChange={setIsAddDialogOpen}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader className="border-b pb-4">
             <div className="flex items-center gap-3">
@@ -231,7 +239,7 @@ export default function AdminManagementPage() {
           </DialogHeader>
 
           <form
-            onSubmit={handleSubmit(handleAddUser)}
+            onSubmit={handleSubmit( handleAddUser )}
             className="space-y-4 pt-4"
           >
             <div className="space-y-1">
@@ -243,7 +251,7 @@ export default function AdminManagementPage() {
                 <Input
                   placeholder="Contoh: budi@gmail.com"
                   className="pl-9 h-9"
-                  {...register("email")}
+                  {...register( "email" )}
                 />
               </div>
               {errors.email && (
@@ -264,13 +272,15 @@ export default function AdminManagementPage() {
                 type="button"
                 variant="outline"
                 onClick={() => {
-                  setIsAddDialogOpen(false);
+                  setIsAddDialogOpen( false );
                   reset();
                 }}
               >
                 Batal
               </Button>
-              <Button type="submit" disabled={adding}>
+              <Button type="submit"
+                disabled={adding}
+              >
                 {adding ? "Menyimpan..." : "Simpan Admin"}
               </Button>
             </div>

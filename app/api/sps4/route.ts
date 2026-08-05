@@ -6,29 +6,30 @@ export async function GET() {
   try {
     const db = await getDb();
     const reports = await db
-      .collection('implementasi_sps4')
-      .find({})
-      .sort({ report_date: -1, created_at: -1 })
+      .collection( 'implementasi_sps4' )
+      .find( {} )
+      .sort( { report_date : -1, created_at : -1 } )
       .toArray();
 
     // Map _id to id for frontend compatibility
-    const data = reports.map((r) => ({
+    const data = reports.map( ( r ) => ( {
       ...r,
-      id: r._id.toString(),
-      _id: undefined,
-    }));
+      id  : r._id.toString(),
+      _id : undefined,
+    } ) );
 
-    return NextResponse.json({ data });
-  } catch (error: any) {
-    console.error('Error fetching SPS4 reports:', error);
+    return NextResponse.json( { data } );
+  } catch ( error: any ) {
+    console.error( 'Error fetching SPS4 reports:', error );
+    
     return NextResponse.json(
-      { error: error.message || 'Failed to fetch SPS4 reports' },
-      { status: 500 }
+      { error : error.message || 'Failed to fetch SPS4 reports' },
+      { status : 500 }
     );
   }
 }
 
-export async function POST(request: Request) {
+export async function POST( request: Request ) {
   try {
     const body = await request.json();
     const {
@@ -48,10 +49,10 @@ export async function POST(request: Request) {
       sps4_execution_evidences = [],
     } = body;
 
-    if (!report_date || !shift || !report_number || !subject || !address || !officer_1 || !post || !team || !reported_via) {
+    if ( !report_date || !shift || !report_number || !subject || !address || !officer_1 || !post || !team || !reported_via ) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
+        { error : 'Missing required fields' },
+        { status : 400 }
       );
     }
 
@@ -71,20 +72,21 @@ export async function POST(request: Request) {
       safety_flyer_evidences,
       star_rating_evidence,
       sps4_execution_evidences,
-      created_at: new Date(),
+      created_at : new Date(),
     };
 
-    const result = await db.collection('implementasi_sps4').insertOne(doc);
+    const result = await db.collection( 'implementasi_sps4' ).insertOne( doc );
 
-    return NextResponse.json({
-      data: { ...doc, id: result.insertedId.toString() },
-      success: true,
-    });
-  } catch (error: any) {
-    console.error('Error creating SPS4 report:', error);
+    return NextResponse.json( {
+      data    : { ...doc, id : result.insertedId.toString() },
+      success : true,
+    } );
+  } catch ( error: any ) {
+    console.error( 'Error creating SPS4 report:', error );
+    
     return NextResponse.json(
-      { error: error.message || 'Failed to create SPS4 report' },
-      { status: 500 }
+      { error : error.message || 'Failed to create SPS4 report' },
+      { status : 500 }
     );
   }
 }

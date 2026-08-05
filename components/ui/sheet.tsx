@@ -7,32 +7,40 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />
+function Sheet( { ...props }: React.ComponentProps<typeof SheetPrimitive.Root> ) {
+  return <SheetPrimitive.Root data-slot="sheet"
+    {...props}
+         />
 }
 
-function SheetTrigger({
+function SheetTrigger( {
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
-  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
+}: React.ComponentProps<typeof SheetPrimitive.Trigger> ) {
+  return <SheetPrimitive.Trigger data-slot="sheet-trigger"
+    {...props}
+         />
 }
 
-function SheetClose({
+function SheetClose( {
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Close>) {
-  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />
+}: React.ComponentProps<typeof SheetPrimitive.Close> ) {
+  return <SheetPrimitive.Close data-slot="sheet-close"
+    {...props}
+         />
 }
 
-function SheetPortal({
+function SheetPortal( {
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Portal>) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />
+}: React.ComponentProps<typeof SheetPrimitive.Portal> ) {
+  return <SheetPrimitive.Portal data-slot="sheet-portal"
+    {...props}
+         />
 }
 
-function SheetOverlay({
+function SheetOverlay( {
   className,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
+}: React.ComponentProps<typeof SheetPrimitive.Overlay> ) {
   return (
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
@@ -45,7 +53,7 @@ function SheetOverlay({
   )
 }
 
-function SheetContent({
+function SheetContent( {
   className,
   children,
   side = "right",
@@ -54,7 +62,7 @@ function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
-}) {
+} ) {
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -69,14 +77,15 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close data-slot="sheet-close" asChild>
+          <SheetPrimitive.Close data-slot="sheet-close"
+            asChild
+          >
             <Button
               variant="ghost"
               className="absolute top-3 right-3"
               size="icon-sm"
             >
-              <XIcon
-              />
+              <XIcon />
               <span className="sr-only">Close</span>
             </Button>
           </SheetPrimitive.Close>
@@ -86,30 +95,30 @@ function SheetContent({
   )
 }
 
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
+function SheetHeader( { className, ...props }: React.ComponentProps<"div"> ) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-0.5 p-4", className)}
+      className={cn( "flex flex-col gap-0.5 p-4", className )}
       {...props}
     />
   )
 }
 
-function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
+function SheetFooter( { className, ...props }: React.ComponentProps<"div"> ) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
+      className={cn( "mt-auto flex flex-col gap-2 p-4", className )}
       {...props}
     />
   )
 }
 
-function SheetTitle({
+function SheetTitle( {
   className,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Title>) {
+}: React.ComponentProps<typeof SheetPrimitive.Title> ) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
@@ -122,14 +131,14 @@ function SheetTitle({
   )
 }
 
-function SheetDescription({
+function SheetDescription( {
   className,
   ...props
-}: React.ComponentProps<typeof SheetPrimitive.Description>) {
+}: React.ComponentProps<typeof SheetPrimitive.Description> ) {
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn( "text-sm text-muted-foreground", className )}
       {...props}
     />
   )

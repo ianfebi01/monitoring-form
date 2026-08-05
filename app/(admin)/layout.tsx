@@ -1,11 +1,11 @@
 import React from 'react';
 import Sidebar from '@/components/Layouts/Sidebar';
 
-export default function AdminLayout({
+export default function AdminLayout( {
   children,
 }: {
   children: React.ReactNode;
-}) {
+} ) {
   return (
     <div className="flex min-h-screen">
       <Sidebar />

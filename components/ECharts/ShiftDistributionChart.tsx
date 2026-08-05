@@ -7,47 +7,49 @@ interface ShiftDistributionChartProps {
   data?: { shift: string; count: number }[];
 }
 
-export default function ShiftDistributionChart({ data = [] }: ShiftDistributionChartProps) {
+export default function ShiftDistributionChart( { data = [] }: ShiftDistributionChartProps ) {
   const chartData = data.length
-    ? data.map((d) => ({ name: d.shift, value: d.count }))
+    ? data.map( ( d ) => ( { name : d.shift, value : d.count } ) )
     : [
-        { name: 'Pagi (P)', value: 45 },
-        { name: 'Siang (S)', value: 35 },
-        { name: 'Malam (M)', value: 20 },
-      ];
+      { name : 'Pagi (P)', value : 45 },
+      { name : 'Siang (S)', value : 35 },
+      { name : 'Malam (M)', value : 20 },
+    ];
 
   const option = {
-    backgroundColor: 'transparent',
-    tooltip: {
-      trigger: 'item',
-      backgroundColor: '#14213d',
-      borderColor: '#1f3a68',
-      textStyle: { color: '#ffffff', fontSize: 12 },
+    backgroundColor : 'transparent',
+    tooltip         : {
+      trigger         : 'item',
+      backgroundColor : '#14213d',
+      borderColor     : '#1f3a68',
+      textStyle       : { color : '#ffffff', fontSize : 12 },
     },
-    legend: {
-      bottom: '0%',
-      left: 'center',
-      textStyle: { color: '#1f3a68', fontSize: 11 },
+    legend : {
+      bottom    : '0%',
+      left      : 'center',
+      textStyle : { color : '#1f3a68', fontSize : 11 },
     },
-    series: [
+    series : [
       {
-        name: 'Shift Ratio',
-        type: 'pie',
-        radius: ['45%', '70%'],
-        avoidLabelOverlap: false,
-        itemStyle: {
-          borderRadius: 8,
-          borderColor: '#ffffff',
-          borderWidth: 2,
+        name              : 'Shift Ratio',
+        type              : 'pie',
+        radius            : ['45%', '70%'],
+        avoidLabelOverlap : false,
+        itemStyle         : {
+          borderRadius : 8,
+          borderColor  : '#ffffff',
+          borderWidth  : 2,
         },
-        label: {
-          show: false,
+        label : {
+          show : false,
         },
-        data: chartData,
-        color: ['#14213d', '#3b5b92', '#f59e0b'],
+        data  : chartData,
+        color : ['#14213d', '#3b5b92', '#f59e0b'],
       },
     ],
   };
 
-  return <ReactECharts option={option} style={{ height: '280px', width: '100%' }} />;
+  return <ReactECharts option={option}
+    style={{ height : '280px', width : '100%' }}
+         />;
 }

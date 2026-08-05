@@ -35,69 +35,70 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
   searchPlaceholder?: string;
   exportFileName?: string;
-  onRowClick?: (row: TData) => void;
+  onRowClick?: ( row: TData ) => void;
   renderToolbar?: React.ReactNode;
 }
 
-export default function DataTable<TData, TValue>({
+export default function DataTable<TData, TValue>( {
   columns,
   data,
   searchPlaceholder = 'Search records...',
   exportFileName = 'ExportData',
   onRowClick,
   renderToolbar,
-}: DataTableProps<TData, TValue>) {
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [globalFilter, setGlobalFilter] = useState('');
+}: DataTableProps<TData, TValue> ) {
+  const [sorting, setSorting] = useState<SortingState>( [] );
+  const [globalFilter, setGlobalFilter] = useState( '' );
 
-  const table = useReactTable({
+  const table = useReactTable( {
     data,
     columns,
-    state: {
+    state : {
       sorting,
       globalFilter,
     },
-    onSortingChange: setSorting,
-    onGlobalFilterChange: setGlobalFilter,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
-      pagination: {
-        pageSize: 10,
+    onSortingChange       : setSorting,
+    onGlobalFilterChange  : setGlobalFilter,
+    getCoreRowModel       : getCoreRowModel(),
+    getSortedRowModel     : getSortedRowModel(),
+    getFilteredRowModel   : getFilteredRowModel(),
+    getPaginationRowModel : getPaginationRowModel(),
+    initialState          : {
+      pagination : {
+        pageSize : 10,
       },
     },
-  });
+  } );
 
   const exportToExcel = async () => {
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Data Sheet');
+    const worksheet = workbook.addWorksheet( 'Data Sheet' );
 
     // Extract headers
     const headers = columns
-      .map((col) => (col.header as string) || '')
-      .filter((h) => h && h !== 'Actions');
-    worksheet.addRow(headers);
+      .map( ( col ) => ( col.header as string ) || '' )
+      .filter( ( h ) => h && h !== 'Actions' );
+    worksheet.addRow( headers );
 
     // Extract rows
-    table.getFilteredRowModel().rows.forEach((row) => {
-      const rowData = row.getAllCells().map((cell) => {
+    table.getFilteredRowModel().rows.forEach( ( row ) => {
+      const rowData = row.getAllCells().map( ( cell ) => {
         const val = cell.getValue();
-        if (typeof val === 'object') return JSON.stringify(val);
+        if ( typeof val === 'object' ) return JSON.stringify( val );
+        
         return val ?? '';
-      });
-      worksheet.addRow(rowData);
-    });
+      } );
+      worksheet.addRow( rowData );
+    } );
 
     const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
+    const blob = new Blob( [buffer], {
+      type : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    } );
+    const url = URL.createObjectURL( blob );
+    const link = document.createElement( 'a' );
     link.href = url;
-    link.download = `${exportFileName}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    link.download = `${exportFileName}_${new Date().toISOString().slice( 0, 10 )}.xlsx`;
     link.click();
   };
 
@@ -110,7 +111,7 @@ export default function DataTable<TData, TValue>({
           <Input
             type="text"
             value={globalFilter ?? ''}
-            onChange={(e) => setGlobalFilter(e.target.value)}
+            onChange={( e ) => setGlobalFilter( e.target.value )}
             placeholder={searchPlaceholder}
             className="pl-9 w-full"
           />
@@ -135,39 +136,39 @@ export default function DataTable<TData, TValue>({
       <div className="rounded-xl border bg-card">
         <Table>
           <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
+            {table.getHeaderGroups().map( ( headerGroup ) => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
+                {headerGroup.headers.map( ( header ) => (
                   <TableHead key={header.id}>
                     {header.isPlaceholder
                       ? null
                       : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
                   </TableHead>
-                ))}
+                ) )}
               </TableRow>
-            ))}
+            ) )}
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
+              table.getRowModel().rows.map( ( row ) => (
                 <TableRow
                   key={row.id}
-                  onClick={() => onRowClick && onRowClick(row.original)}
-                  className={cn(onRowClick && 'cursor-pointer hover:bg-muted/50')}
+                  onClick={() => onRowClick && onRowClick( row.original )}
+                  className={cn( onRowClick && 'cursor-pointer hover:bg-muted/50' )}
                 >
-                  {row.getVisibleCells().map((cell) => (
+                  {row.getVisibleCells().map( ( cell ) => (
                     <TableCell key={cell.id}>
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
                       )}
                     </TableCell>
-                  ))}
+                  ) )}
                 </TableRow>
-              ))
+              ) )
             ) : (
               <TableRow>
                 <TableCell
@@ -193,7 +194,7 @@ export default function DataTable<TData, TValue>({
             to{' '}
             <span className="font-semibold text-foreground">
               {Math.min(
-                (table.getState().pagination.pageIndex + 1) *
+                ( table.getState().pagination.pageIndex + 1 ) *
                   table.getState().pagination.pageSize,
                 table.getFilteredRowModel().rows.length
               )}

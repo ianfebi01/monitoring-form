@@ -4,9 +4,9 @@ export const POSKO_OPTIONS = [
 ] as const;
 
 export const SHIFT_OPTIONS = [
-  { value: 'P', label: 'P (Pagi)' },
-  { value: 'S', label: 'S (Siang)' },
-  { value: 'M', label: 'M (Malam)' },
+  { value : 'P', label : 'P (Pagi)' },
+  { value : 'S', label : 'S (Siang)' },
+  { value : 'M', label : 'M (Malam)' },
 ] as const;
 
 export const REGU_OPTIONS = [

@@ -42,33 +42,33 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 
-const formSchema = z.object({
-  reportDate: z.string().min(1, 'Tanggal laporan wajib diisi'),
-  shift: z.enum(['P', 'S', 'M'], { required_error: 'Shift wajib dipilih' }),
-  reportNumber: z.string().min(1, 'Nomor laporan wajib diisi'),
-  subject: z.string().min(1, 'Perihal wajib diisi'),
-  address: z.string().min(1, 'Alamat wajib diisi'),
-  officer1: z.string().min(1, 'Petugas 1 wajib diisi'),
-  officer2: z.string().min(1, 'Petugas 2 wajib diisi'),
-  post: z.string().min(1, 'Posko wajib dipilih'),
-  team: z.string().min(1, 'Regu wajib dipilih'),
-  reportedVia: z.string().min(1, 'Lapor via wajib dipilih'),
-  materials: z.record(z.string(), z.number()).refine((data) => Object.keys(data).length > 0, {
-    message: 'Pilih minimal 1 material yang terpakai',
-  }),
-  flyerFiles: z.array(z.any()).min(1, 'Eviden sosialisasi flyer wajib diupload'),
-  ratingFile: z.any().optional(),
-  executionFiles: z.array(z.any()).min(1, 'Pelaksanaan SPS4 wajib diupload'),
-});
+const formSchema = z.object( {
+  reportDate   : z.string().min( 1, 'Tanggal laporan wajib diisi' ),
+  shift        : z.enum( ['P', 'S', 'M'], { required_error : 'Shift wajib dipilih' } ),
+  reportNumber : z.string().min( 1, 'Nomor laporan wajib diisi' ),
+  subject      : z.string().min( 1, 'Perihal wajib diisi' ),
+  address      : z.string().min( 1, 'Alamat wajib diisi' ),
+  officer1     : z.string().min( 1, 'Petugas 1 wajib diisi' ),
+  officer2     : z.string().min( 1, 'Petugas 2 wajib diisi' ),
+  post         : z.string().min( 1, 'Posko wajib dipilih' ),
+  team         : z.string().min( 1, 'Regu wajib dipilih' ),
+  reportedVia  : z.string().min( 1, 'Lapor via wajib dipilih' ),
+  materials    : z.record( z.string(), z.number() ).refine( ( data ) => Object.keys( data ).length > 0, {
+    message : 'Pilih minimal 1 material yang terpakai',
+  } ),
+  flyerFiles     : z.array( z.any() ).min( 1, 'Eviden sosialisasi flyer wajib diupload' ),
+  ratingFile     : z.any().optional(),
+  executionFiles : z.array( z.any() ).min( 1, 'Pelaksanaan SPS4 wajib diupload' ),
+} );
 
 type FormValues = z.infer<typeof formSchema>;
 
 export default function Sps4Form() {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [loading, setLoading] = useState( false );
+  const [errorMsg, setErrorMsg] = useState( '' );
+  const [successMsg, setSuccessMsg] = useState( '' );
+  const [isSubmitted, setIsSubmitted] = useState( false );
 
   const {
     register,
@@ -78,148 +78,148 @@ export default function Sps4Form() {
     setValue,
     reset,
     formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      reportDate: new Date().toISOString().slice(0, 10),
-      shift: 'P',
-      reportNumber: '',
-      subject: '',
-      address: '',
-      officer1: '',
-      officer2: '',
-      post: POSKO_OPTIONS[0],
-      team: REGU_OPTIONS[0],
-      reportedVia: LAPOR_VIA_OPTIONS[0],
-      materials: {},
-      flyerFiles: [],
-      ratingFile: null,
-      executionFiles: [],
+  } = useForm<FormValues>( {
+    resolver      : zodResolver( formSchema ),
+    defaultValues : {
+      reportDate     : new Date().toISOString().slice( 0, 10 ),
+      shift          : 'P',
+      reportNumber   : '',
+      subject        : '',
+      address        : '',
+      officer1       : '',
+      officer2       : '',
+      post           : POSKO_OPTIONS[0],
+      team           : REGU_OPTIONS[0],
+      reportedVia    : LAPOR_VIA_OPTIONS[0],
+      materials      : {},
+      flyerFiles     : [],
+      ratingFile     : null,
+      executionFiles : [],
     },
-  });
+  } );
 
-  const [materialSearch, setMaterialSearch] = useState('');
+  const [materialSearch, setMaterialSearch] = useState( '' );
 
-  const materials = watch('materials');
-  const flyerFiles = watch('flyerFiles');
-  const ratingFile = watch('ratingFile');
-  const executionFiles = watch('executionFiles');
+  const materials = watch( 'materials' );
+  const flyerFiles = watch( 'flyerFiles' );
+  const ratingFile = watch( 'ratingFile' );
+  const executionFiles = watch( 'executionFiles' );
 
   // Quantity control helpers
-  const handleQuantityChange = (name: string, delta: number) => {
+  const handleQuantityChange = ( name: string, delta: number ) => {
     const current = materials[name] || 0;
-    const next = Math.max(0, current + delta);
+    const next = Math.max( 0, current + delta );
     const updated = { ...materials };
-    if (next === 0) {
+    if ( next === 0 ) {
       delete updated[name];
     } else {
       updated[name] = next;
     }
-    setValue('materials', updated, { shouldValidate: true });
+    setValue( 'materials', updated, { shouldValidate : true } );
   };
 
-  const handleFileUpload = async (files: File[]) => {
-    if (!files.length) return [];
+  const handleFileUpload = async ( files: File[] ) => {
+    if ( !files.length ) return [];
     
-    const fileMetadata = files.map(f => ({
-      filename: f.name,
-      contentType: f.type || 'application/octet-stream',
-    }));
+    const fileMetadata = files.map( f => ( {
+      filename    : f.name,
+      contentType : f.type || 'application/octet-stream',
+    } ) );
 
-    const res = await fetch('/api/upload', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ files: fileMetadata }),
-    });
+    const res = await fetch( '/api/upload', {
+      method  : 'POST',
+      headers : { 'Content-Type' : 'application/json' },
+      body    : JSON.stringify( { files : fileMetadata } ),
+    } );
     
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Failed to get presigned URLs');
+    if ( !res.ok ) throw new Error( data.error || 'Failed to get presigned URLs' );
 
-    const uploadPromises = data.files.map(async (fileData: any, index: number) => {
+    const uploadPromises = data.files.map( async ( fileData: any, index: number ) => {
       const file = files[index];
-      const uploadRes = await fetch(fileData.presignedUrl, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': file.type || 'application/octet-stream',
+      const uploadRes = await fetch( fileData.presignedUrl, {
+        method  : 'PUT',
+        headers : {
+          'Content-Type' : file.type || 'application/octet-stream',
         },
-        body: file,
-      });
+        body : file,
+      } );
 
-      if (!uploadRes.ok) {
-        throw new Error(`Failed to upload ${file.name}`);
+      if ( !uploadRes.ok ) {
+        throw new Error( `Failed to upload ${file.name}` );
       }
 
       return fileData.publicUrl as string;
-    });
+    } );
 
-    return await Promise.all(uploadPromises);
+    return await Promise.all( uploadPromises );
   };
 
-  const onSubmit = async (values: FormValues) => {
-    setLoading(true);
-    setErrorMsg('');
-    setSuccessMsg('');
+  const onSubmit = async ( values: FormValues ) => {
+    setLoading( true );
+    setErrorMsg( '' );
+    setSuccessMsg( '' );
 
     try {
-      const selectedMaterials = Object.entries(values.materials).map(
-        ([name, quantity]) => ({ name, quantity })
+      const selectedMaterials = Object.entries( values.materials ).map(
+        ( [name, quantity] ) => ( { name, quantity } )
       );
 
       let flyerUrls: string[] = [];
       let ratingUrl: string | null = null;
       let executionUrls: string[] = [];
 
-      if (values.flyerFiles.length > 0) {
-        flyerUrls = await handleFileUpload(values.flyerFiles);
+      if ( values.flyerFiles.length > 0 ) {
+        flyerUrls = await handleFileUpload( values.flyerFiles );
       }
-      if (values.ratingFile) {
-        const ratingUrls = await handleFileUpload([values.ratingFile]);
+      if ( values.ratingFile ) {
+        const ratingUrls = await handleFileUpload( [values.ratingFile] );
         ratingUrl = ratingUrls[0] || null;
       }
-      if (values.executionFiles.length > 0) {
-        executionUrls = await handleFileUpload(values.executionFiles);
+      if ( values.executionFiles.length > 0 ) {
+        executionUrls = await handleFileUpload( values.executionFiles );
       }
 
       const payload = {
-        report_date: values.reportDate,
-        shift: values.shift,
-        report_number: values.reportNumber,
-        subject: values.subject,
-        address: values.address,
-        officer_1: values.officer1,
-        officer_2: values.officer2,
-        post: values.post,
-        team: values.team,
-        reported_via: values.reportedVia,
-        materials: selectedMaterials,
-        safety_flyer_evidences: flyerUrls,
-        star_rating_evidence: ratingUrl,
-        sps4_execution_evidences: executionUrls,
+        report_date              : values.reportDate,
+        shift                    : values.shift,
+        report_number            : values.reportNumber,
+        subject                  : values.subject,
+        address                  : values.address,
+        officer_1                : values.officer1,
+        officer_2                : values.officer2,
+        post                     : values.post,
+        team                     : values.team,
+        reported_via             : values.reportedVia,
+        materials                : selectedMaterials,
+        safety_flyer_evidences   : flyerUrls,
+        star_rating_evidence     : ratingUrl,
+        sps4_execution_evidences : executionUrls,
       };
 
-      const res = await fetch('/api/sps4', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const res = await fetch( '/api/sps4', {
+        method  : 'POST',
+        headers : { 'Content-Type' : 'application/json' },
+        body    : JSON.stringify( payload ),
+      } );
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to submit report');
+      if ( !res.ok ) throw new Error( data.error || 'Failed to submit report' );
 
-      setSuccessMsg('Form Implementasi SPS4 berhasil dikirim!');
-      setIsSubmitted(true);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Terjadi kesalahan saat pengiriman form');
+      setSuccessMsg( 'Form Implementasi SPS4 berhasil dikirim!' );
+      setIsSubmitted( true );
+    } catch ( err: any ) {
+      setErrorMsg( err.message || 'Terjadi kesalahan saat pengiriman form' );
     } finally {
-      setLoading(false);
+      setLoading( false );
     }
   };
 
-  const filteredMaterials = MATERIAL_LIST.filter((item) =>
-    item.toLowerCase().includes(materialSearch.toLowerCase())
+  const filteredMaterials = MATERIAL_LIST.filter( ( item ) =>
+    item.toLowerCase().includes( materialSearch.toLowerCase() )
   );
 
-  if (isSubmitted) {
+  if ( isSubmitted ) {
     return (
       <div className="flex flex-col items-center justify-center space-y-6 max-w-2xl mx-auto pb-12 mt-12">
         <div className="h-24 w-24 bg-emerald-100 rounded-full flex items-center justify-center">
@@ -234,8 +234,8 @@ export default function Sps4Form() {
         <div className="flex gap-4 pt-6">
           <Button
             onClick={() => {
-              setIsSubmitted(false);
-              setSuccessMsg('');
+              setIsSubmitted( false );
+              setSuccessMsg( '' );
               reset();
             }}
             className="px-8"
@@ -244,7 +244,7 @@ export default function Sps4Form() {
           </Button>
           <Button
             variant="outline"
-            onClick={() => router.push('/')}
+            onClick={() => router.push( '/' )}
           >
             Ke Beranda
           </Button>
@@ -254,7 +254,9 @@ export default function Sps4Form() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 max-w-2xl mx-auto pb-12">
+    <form onSubmit={handleSubmit( onSubmit )}
+      className="space-y-8 max-w-2xl mx-auto pb-12"
+    >
       {/* Top Banner Notice */}
       <Card className="border-none shadow-sm bg-card">
         <CardContent className="p-5 flex items-start gap-4">
@@ -303,8 +305,9 @@ export default function Sps4Form() {
             <Controller
               control={control}
               name="reportDate"
-              render={({ field }) => {
-                const dateVal = field.value ? parseISO(field.value) : undefined;
+              render={( { field } ) => {
+                const dateVal = field.value ? parseISO( field.value ) : undefined;
+                
                 return (
                   <Popover>
                     <PopoverTrigger asChild>
@@ -317,14 +320,16 @@ export default function Sps4Form() {
                         )}
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        {field.value ? format(dateVal as Date, "dd MMMM yyyy", { locale: id }) : <span>Pilih tanggal</span>}
+                        {field.value ? format( dateVal as Date, "dd MMMM yyyy", { locale : id } ) : <span>Pilih tanggal</span>}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
+                    <PopoverContent className="w-auto p-0"
+                      align="start"
+                    >
                       <Calendar
                         mode="single"
                         selected={dateVal}
-                        onSelect={(date) => field.onChange(date ? format(date, 'yyyy-MM-dd') : '')}
+                        onSelect={( date ) => field.onChange( date ? format( date, 'yyyy-MM-dd' ) : '' )}
                         locale={id}
                       />
                     </PopoverContent>
@@ -343,19 +348,19 @@ export default function Sps4Form() {
             <Controller
               control={control}
               name="shift"
-              render={({ field }) => (
+              render={( { field } ) => (
                 <div className="grid grid-cols-3 gap-2">
-                  {SHIFT_OPTIONS.map((s) => (
+                  {SHIFT_OPTIONS.map( ( s ) => (
                     <Button
                       type="button"
                       key={s.value}
                       variant={field.value === s.value ? 'default' : 'outline'}
-                      onClick={() => field.onChange(s.value)}
+                      onClick={() => field.onChange( s.value )}
                       className="w-full text-xs"
                     >
                       {s.label}
                     </Button>
-                  ))}
+                  ) )}
                 </div>
               )}
             />
@@ -367,7 +372,10 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               NO LAPORAN <span className="text-destructive">*</span>
             </label>
-            <Input type="text" placeholder="Masukkan nomor laporan..." {...register('reportNumber')} />
+            <Input type="text"
+              placeholder="Masukkan nomor laporan..."
+              {...register( 'reportNumber' )}
+            />
             {errors.reportNumber && <p className="text-[10px] text-destructive">{errors.reportNumber.message}</p>}
           </div>
 
@@ -379,17 +387,21 @@ export default function Sps4Form() {
             <Controller
               control={control}
               name="reportedVia"
-              render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
+              render={( { field } ) => (
+                <Select value={field.value}
+                  onValueChange={field.onChange}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih lapor via..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {LAPOR_VIA_OPTIONS.map((opt) => (
-                      <SelectItem key={opt} value={opt}>
+                    {LAPOR_VIA_OPTIONS.map( ( opt ) => (
+                      <SelectItem key={opt}
+                        value={opt}
+                      >
                         {opt}
                       </SelectItem>
-                    ))}
+                    ) )}
                   </SelectContent>
                 </Select>
               )}
@@ -402,7 +414,10 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               PERIHAL <span className="text-destructive">*</span>
             </label>
-            <Input type="text" placeholder="Deskripsi singkat perihal gangguan / pekerjaan..." {...register('subject')} />
+            <Input type="text"
+              placeholder="Deskripsi singkat perihal gangguan / pekerjaan..."
+              {...register( 'subject' )}
+            />
             {errors.subject && <p className="text-[10px] text-destructive">{errors.subject.message}</p>}
           </div>
 
@@ -411,7 +426,11 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               ALAMAT <span className="text-destructive">*</span>
             </label>
-            <Textarea rows={2} placeholder="Alamat lengkap lokasi..." className="resize-none" {...register('address')} />
+            <Textarea rows={2}
+              placeholder="Alamat lengkap lokasi..."
+              className="resize-none"
+              {...register( 'address' )}
+            />
             {errors.address && <p className="text-[10px] text-destructive">{errors.address.message}</p>}
           </div>
 
@@ -420,7 +439,10 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               PETUGAS 1 <span className="text-destructive">*</span>
             </label>
-            <Input type="text" placeholder="Nama Petugas 1..." {...register('officer1')} />
+            <Input type="text"
+              placeholder="Nama Petugas 1..."
+              {...register( 'officer1' )}
+            />
             {errors.officer1 && <p className="text-[10px] text-destructive">{errors.officer1.message}</p>}
           </div>
 
@@ -429,7 +451,10 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               PETUGAS 2 <span className="text-destructive">*</span>
             </label>
-            <Input type="text" placeholder="Nama Petugas 2..." {...register('officer2')} />
+            <Input type="text"
+              placeholder="Nama Petugas 2..."
+              {...register( 'officer2' )}
+            />
             {errors.officer2 && <p className="text-[10px] text-destructive">{errors.officer2.message}</p>}
           </div>
 
@@ -441,19 +466,19 @@ export default function Sps4Form() {
             <Controller
               control={control}
               name="post"
-              render={({ field }) => (
+              render={( { field } ) => (
                 <div className="grid grid-cols-2 gap-3">
-                  {POSKO_OPTIONS.map((p) => (
+                  {POSKO_OPTIONS.map( ( p ) => (
                     <Button
                       type="button"
                       key={p}
                       variant={field.value === p ? 'default' : 'outline'}
-                      onClick={() => field.onChange(p)}
+                      onClick={() => field.onChange( p )}
                       className="w-full text-xs"
                     >
                       {p}
                     </Button>
-                  ))}
+                  ) )}
                 </div>
               )}
             />
@@ -468,17 +493,21 @@ export default function Sps4Form() {
             <Controller
               control={control}
               name="team"
-              render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
+              render={( { field } ) => (
+                <Select value={field.value}
+                  onValueChange={field.onChange}
+                >
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih regu..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {REGU_OPTIONS.map((r) => (
-                      <SelectItem key={r} value={r}>
+                    {REGU_OPTIONS.map( ( r ) => (
+                      <SelectItem key={r}
+                        value={r}
+                      >
                         {r}
                       </SelectItem>
-                    ))}
+                    ) )}
                   </SelectContent>
                 </Select>
               )}
@@ -501,7 +530,7 @@ export default function Sps4Form() {
             </CardDescription>
           </div>
           <div className="text-xs font-mono px-2.5 py-1 rounded-full bg-muted border text-foreground font-semibold">
-            {Object.keys(materials).length} item dipilih
+            {Object.keys( materials ).length} item dipilih
           </div>
         </CardHeader>
         
@@ -510,7 +539,7 @@ export default function Sps4Form() {
           {errors.materials && (
             <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
               <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{(errors.materials as any).message}</span>
+              <span>{( errors.materials as any ).message}</span>
             </div>
           )}
 
@@ -520,16 +549,16 @@ export default function Sps4Form() {
               type="text"
               placeholder="Cari jenis material..."
               value={materialSearch}
-              onChange={(e) => setMaterialSearch(e.target.value)}
+              onChange={( e ) => setMaterialSearch( e.target.value )}
               className="pl-9"
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
           </div>
 
           {/* Selected Summary Pills */}
-          {Object.keys(materials).length > 0 && (
+          {Object.keys( materials ).length > 0 && (
             <div className="flex flex-wrap gap-2 p-3 rounded-xl bg-muted/50 border">
-              {Object.entries(materials).map(([name, qty]) => (
+              {Object.entries( materials ).map( ( [name, qty] ) => (
                 <span
                   key={name}
                   className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-primary text-primary-foreground text-xs font-medium"
@@ -540,20 +569,21 @@ export default function Sps4Form() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => handleQuantityChange(name, -(qty as number))}
+                    onClick={() => handleQuantityChange( name, -( qty as number ) )}
                     className="hover:text-destructive-foreground transition-colors ml-1"
                   >
                     &times;
                   </button>
                 </span>
-              ))}
+              ) )}
             </div>
           )}
 
           {/* Material Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1">
-            {filteredMaterials.map((mat) => {
-              const qty = (materials[mat] as number) || 0;
+            {filteredMaterials.map( ( mat ) => {
+              const qty = ( materials[mat] as number ) || 0;
+              
               return (
                 <div
                   key={mat}
@@ -578,7 +608,7 @@ export default function Sps4Form() {
                         size="icon"
                         className="h-7 w-7"
                         disabled={qty === 0}
-                        onClick={() => handleQuantityChange(mat, -1)}
+                        onClick={() => handleQuantityChange( mat, -1 )}
                       >
                         <Minus className="h-3 w-3" />
                       </Button>
@@ -587,7 +617,7 @@ export default function Sps4Form() {
                         variant="default"
                         size="icon"
                         className="h-7 w-7"
-                        onClick={() => handleQuantityChange(mat, 1)}
+                        onClick={() => handleQuantityChange( mat, 1 )}
                       >
                         <Plus className="h-3 w-3" />
                       </Button>
@@ -595,7 +625,7 @@ export default function Sps4Form() {
                   </div>
                 </div>
               );
-            })}
+            } )}
           </div>
         </CardContent>
       </Card>
@@ -621,8 +651,8 @@ export default function Sps4Form() {
               type="file"
               multiple
               accept="image/*,.pdf"
-              onChange={(e) => {
-                setValue('flyerFiles', Array.from(e.target.files || []), { shouldValidate: true });
+              onChange={( e ) => {
+                setValue( 'flyerFiles', Array.from( e.target.files || [] ), { shouldValidate : true } );
               }}
               className="text-xs cursor-pointer h-auto py-2"
             />
@@ -630,8 +660,8 @@ export default function Sps4Form() {
               <p className="text-[10px] text-destructive mt-2">{errors.flyerFiles.message}</p>
             )}
             {flyerFiles.length > 0 && !errors.flyerFiles && (
-               <p className="text-[11px] font-mono mt-2">
-                {flyerFiles.length} file dipilih: {flyerFiles.map((f: any) => f.name).join(', ')}
+              <p className="text-[11px] font-mono mt-2">
+                {flyerFiles.length} file dipilih: {flyerFiles.map( ( f: any ) => f.name ).join( ', ' )}
               </p>
             )}
           </div>
@@ -648,14 +678,14 @@ export default function Sps4Form() {
             <Input
               type="file"
               accept="image/*,.pdf"
-              onChange={(e) => {
-                setValue('ratingFile', e.target.files?.[0] || null, { shouldValidate: true });
+              onChange={( e ) => {
+                setValue( 'ratingFile', e.target.files?.[0] || null, { shouldValidate : true } );
               }}
               className="text-xs cursor-pointer h-auto py-2"
             />
             {ratingFile && (
               <p className="text-[11px] font-mono mt-2">
-                File dipilih: {(ratingFile as File).name}
+                File dipilih: {( ratingFile as File ).name}
               </p>
             )}
           </div>
@@ -672,8 +702,8 @@ export default function Sps4Form() {
               type="file"
               multiple
               accept="image/*,.pdf"
-              onChange={(e) => {
-                setValue('executionFiles', Array.from(e.target.files || []), { shouldValidate: true });
+              onChange={( e ) => {
+                setValue( 'executionFiles', Array.from( e.target.files || [] ), { shouldValidate : true } );
               }}
               className="text-xs cursor-pointer h-auto py-2"
             />
@@ -682,7 +712,7 @@ export default function Sps4Form() {
             )}
             {executionFiles.length > 0 && !errors.executionFiles && (
               <p className="text-[11px] font-mono mt-2">
-                {executionFiles.length} file dipilih: {executionFiles.map((f: any) => f.name).join(', ')}
+                {executionFiles.length} file dipilih: {executionFiles.map( ( f: any ) => f.name ).join( ', ' )}
               </p>
             )}
           </div>
@@ -694,7 +724,7 @@ export default function Sps4Form() {
         <Button
           type="button"
           variant="outline"
-          onClick={() => router.push('/sps4')}
+          onClick={() => router.push( '/sps4' )}
         >
           Batal
         </Button>

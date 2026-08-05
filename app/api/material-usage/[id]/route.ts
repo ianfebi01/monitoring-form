@@ -10,18 +10,18 @@ export async function GET(
     const { id } = params;
     const db = await getDb();
     const doc = await db
-      .collection('pemakaian_material')
-      .findOne({ _id: new ObjectId(id) });
+      .collection( 'pemakaian_material' )
+      .findOne( { _id : new ObjectId( id ) } );
 
-    if (!doc) {
-      return NextResponse.json({ error: 'Record not found' }, { status: 404 });
+    if ( !doc ) {
+      return NextResponse.json( { error : 'Record not found' }, { status : 404 } );
     }
 
-    return NextResponse.json({
-      data: { ...doc, id: doc._id.toString(), _id: undefined },
-    });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json( {
+      data : { ...doc, id : doc._id.toString(), _id : undefined },
+    } );
+  } catch ( error: any ) {
+    return NextResponse.json( { error : error.message }, { status : 500 } );
   }
 }
 
@@ -45,10 +45,10 @@ export async function PUT(
     } = body;
 
     const db = await getDb();
-    const result = await db.collection('pemakaian_material').findOneAndUpdate(
-      { _id: new ObjectId(id) },
+    const result = await db.collection( 'pemakaian_material' ).findOneAndUpdate(
+      { _id : new ObjectId( id ) },
       {
-        $set: {
+        $set : {
           outage_number,
           address,
           post,
@@ -56,23 +56,23 @@ export async function PUT(
           usage_date,
           customer_id,
           material_used,
-          quantity: parseInt(quantity, 10),
+          quantity : parseInt( quantity, 10 ),
           lg_number,
         },
       },
-      { returnDocument: 'after' }
+      { returnDocument : 'after' }
     );
 
-    if (!result) {
-      return NextResponse.json({ error: 'Record not found' }, { status: 404 });
+    if ( !result ) {
+      return NextResponse.json( { error : 'Record not found' }, { status : 404 } );
     }
 
-    return NextResponse.json({
-      data: { ...result, id: result._id.toString(), _id: undefined },
-      success: true,
-    });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json( {
+      data    : { ...result, id : result._id.toString(), _id : undefined },
+      success : true,
+    } );
+  } catch ( error: any ) {
+    return NextResponse.json( { error : error.message }, { status : 500 } );
   }
 }
 
@@ -83,9 +83,10 @@ export async function DELETE(
   try {
     const { id } = params;
     const db = await getDb();
-    await db.collection('pemakaian_material').deleteOne({ _id: new ObjectId(id) });
-    return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    await db.collection( 'pemakaian_material' ).deleteOne( { _id : new ObjectId( id ) } );
+    
+    return NextResponse.json( { success : true } );
+  } catch ( error: any ) {
+    return NextResponse.json( { error : error.message }, { status : 500 } );
   }
 }

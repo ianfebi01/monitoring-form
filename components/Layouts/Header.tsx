@@ -11,11 +11,11 @@ interface HeaderProps {
   description?: string;
 }
 
-export default function Header({
+export default function Header( {
   title = "Dashboard Overview",
   description = "Real-time monitoring of SPS4 implementation & material usage",
-}: HeaderProps) {
-  const currentDate = format(new Date(), "EEEE, dd MMMM yyyy");
+}: HeaderProps ) {
+  const currentDate = format( new Date(), "EEEE, dd MMMM yyyy" );
 
   const { data: session } = useSession();
 
