@@ -10,17 +10,20 @@ import { AlertCircle } from "lucide-react";
 
 function LoginErrorAlert() {
   const searchParams = useSearchParams();
-  const error = searchParams.get( "error" );
-  
-  if ( error === "AccessDenied" ) {
+  const error = searchParams.get("error");
+
+  if (error === "AccessDenied") {
     return (
       <div className="mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm flex items-start gap-3 max-w-md">
         <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
-        <span>Akses ditolak. Email Anda tidak terdaftar dalam daftar administrator yang diizinkan.</span>
+        <span>
+          Akses ditolak. Email Anda tidak terdaftar dalam daftar administrator
+          yang diizinkan.
+        </span>
       </div>
     );
   }
-  
+
   return null;
 }
 
@@ -39,8 +42,8 @@ export default function LoginPage() {
           </div>
 
           <h1 className="text-[4rem] font-normal leading-[1.1] tracking-tight">
-            SPS4 & <br />
-            <span className="text-[#2196F3]">Penggunaan Material</span>
+            Monitoring <br />
+            <span className="text-[#2196F3]">Form</span>
           </h1>
         </div>
 
@@ -55,7 +58,10 @@ export default function LoginPage() {
             <div className="grid grid-cols-[100px_1fr] gap-4 text-[11px] font-mono uppercase tracking-wider">
               <span className="text-white/40">KEBIJAKAN</span>
               <span className="text-white/80">
-                <Link href="/privacy-policy" className="hover:text-white hover:underline transition-colors">
+                <Link
+                  href="/privacy-policy"
+                  className="hover:text-white hover:underline transition-colors"
+                >
                   Privacy Policy
                 </Link>
               </span>
@@ -86,7 +92,7 @@ export default function LoginPage() {
           <div className="flex flex-col items-start gap-4">
             <Button
               size="lg"
-              onClick={() => signIn( "google", { callbackUrl : "/" } )}
+              onClick={() => signIn("google", { callbackUrl: "/" })}
               className="rounded-full px-8 h-12 text-[15px] font-medium bg-white text-navy hover:bg-white hover:text-navy border border-gray-200 hover:shadow-md"
             >
               <svg
@@ -111,9 +117,7 @@ export default function LoginPage() {
                   fill="#34A853"
                   d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
                 ></path>
-                <path fill="none"
-                  d="M0 0h48v48H0z"
-                ></path>
+                <path fill="none" d="M0 0h48v48H0z"></path>
               </svg>
               Masuk dengan Google
             </Button>
