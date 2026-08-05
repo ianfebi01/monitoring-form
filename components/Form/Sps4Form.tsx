@@ -2,6 +2,9 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
 import {
   Calendar as CalendarIcon,
   FileText,
@@ -34,10 +37,20 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
-interface MaterialQuantity {
-  name: string;
-  quantity: number;
-}
+const formSchema = z.object({
+  reportDate: z.string().min(1, 'Tanggal laporan wajib diisi'),
+  shift: z.enum(['P', 'S', 'M'], { required_error: 'Shift wajib dipilih' }),
+  reportNumber: z.string().min(1, 'Nomor laporan wajib diisi'),
+  subject: z.string().min(1, 'Perihal wajib diisi'),
+  address: z.string().min(1, 'Alamat wajib diisi'),
+  officer1: z.string().min(1, 'Petugas 1 wajib diisi'),
+  officer2: z.string().min(1, 'Petugas 2 wajib diisi'),
+  post: z.string().min(1, 'Posko wajib dipilih'),
+  team: z.string().min(1, 'Regu wajib dipilih'),
+  reportedVia: z.string().min(1, 'Lapor via wajib dipilih'),
+});
+
+type FormValues = z.infer<typeof formSchema>;
 
 export default function Sps4Form() {
   const router = useRouter();
@@ -45,17 +58,26 @@ export default function Sps4Form() {
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
-  // Form State
-  const [reportDate, setReportDate] = useState(new Date().toISOString().slice(0, 10));
-  const [shift, setShift] = useState<'P' | 'S' | 'M'>('P');
-  const [reportNumber, setReportNumber] = useState('');
-  const [subject, setSubject] = useState('');
-  const [address, setAddress] = useState('');
-  const [officer1, setOfficer1] = useState('');
-  const [officer2, setOfficer2] = useState('');
-  const [post, setPost] = useState<string>(POSKO_OPTIONS[0]);
-  const [team, setTeam] = useState<string>(REGU_OPTIONS[0]);
-  const [reportedVia, setReportedVia] = useState<string>(LAPOR_VIA_OPTIONS[0]);
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      reportDate: new Date().toISOString().slice(0, 10),
+      shift: 'P',
+      reportNumber: '',
+      subject: '',
+      address: '',
+      officer1: '',
+      officer2: '',
+      post: POSKO_OPTIONS[0],
+      team: REGU_OPTIONS[0],
+      reportedVia: LAPOR_VIA_OPTIONS[0],
+    },
+  });
 
   // Materials State
   const [materialQuantities, setMaterialQuantities] = useState<Record<string, number>>({});
@@ -95,14 +117,13 @@ export default function Sps4Form() {
     return data.urls as string[];
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (values: FormValues) => {
     setLoading(true);
     setErrorMsg('');
     setSuccessMsg('');
 
     try {
-      const selectedMaterials: MaterialQuantity[] = Object.entries(materialQuantities).map(
+      const selectedMaterials = Object.entries(materialQuantities).map(
         ([name, quantity]) => ({ name, quantity })
       );
 
@@ -126,16 +147,16 @@ export default function Sps4Form() {
       }
 
       const payload = {
-        report_date: reportDate,
-        shift,
-        report_number: reportNumber,
-        subject,
-        address,
-        officer_1: officer1,
-        officer_2: officer2,
-        post,
-        team,
-        reported_via: reportedVia,
+        report_date: values.reportDate,
+        shift: values.shift,
+        report_number: values.reportNumber,
+        subject: values.subject,
+        address: values.address,
+        officer_1: values.officer1,
+        officer_2: values.officer2,
+        post: values.post,
+        team: values.team,
+        reported_via: values.reportedVia,
         materials: selectedMaterials,
         safety_flyer_evidences: flyerUrls,
         star_rating_evidence: ratingUrl,
@@ -167,7 +188,7 @@ export default function Sps4Form() {
   );
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-8 max-w-4xl mx-auto pb-12">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 max-w-2xl mx-auto pb-12">
       {/* Top Banner Notice */}
       <Card className="border-none shadow-sm bg-card">
         <CardContent className="p-5 flex items-start gap-4">
@@ -207,22 +228,17 @@ export default function Sps4Form() {
             1. Detail Laporan Utama
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <CardContent className="grid grid-cols-1 gap-5">
           {/* TANGGAL */}
           <div className="space-y-1">
             <label className="text-xs font-medium">
               TANGGAL <span className="text-destructive">*</span>
             </label>
             <div className="relative">
-              <Input
-                type="date"
-                required
-                value={reportDate}
-                onChange={(e) => setReportDate(e.target.value)}
-                className="pl-10"
-              />
-              <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input type="date" {...register('reportDate')} className="pl-10" />
+              <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
             </div>
+            {errors.reportDate && <p className="text-[10px] text-destructive">{errors.reportDate.message}</p>}
           </div>
 
           {/* SHIFT */}
@@ -230,19 +246,26 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               SHIFT <span className="text-destructive">*</span>
             </label>
-            <div className="grid grid-cols-3 gap-2">
-              {SHIFT_OPTIONS.map((s) => (
-                <Button
-                  type="button"
-                  key={s.value}
-                  variant={shift === s.value ? 'default' : 'outline'}
-                  onClick={() => setShift(s.value as any)}
-                  className="w-full text-xs"
-                >
-                  {s.label}
-                </Button>
-              ))}
-            </div>
+            <Controller
+              control={control}
+              name="shift"
+              render={({ field }) => (
+                <div className="grid grid-cols-3 gap-2">
+                  {SHIFT_OPTIONS.map((s) => (
+                    <Button
+                      type="button"
+                      key={s.value}
+                      variant={field.value === s.value ? 'default' : 'outline'}
+                      onClick={() => field.onChange(s.value)}
+                      className="w-full text-xs"
+                    >
+                      {s.label}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            />
+            {errors.shift && <p className="text-[10px] text-destructive">{errors.shift.message}</p>}
           </div>
 
           {/* NO LAPORAN */}
@@ -250,13 +273,8 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               NO LAPORAN <span className="text-destructive">*</span>
             </label>
-            <Input
-              type="text"
-              required
-              placeholder="Masukkan nomor laporan..."
-              value={reportNumber}
-              onChange={(e) => setReportNumber(e.target.value)}
-            />
+            <Input type="text" placeholder="Masukkan nomor laporan..." {...register('reportNumber')} />
+            {errors.reportNumber && <p className="text-[10px] text-destructive">{errors.reportNumber.message}</p>}
           </div>
 
           {/* LAPOR VIA */}
@@ -264,47 +282,43 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               LAPOR VIA <span className="text-destructive">*</span>
             </label>
-            <Select value={reportedVia} onValueChange={setReportedVia}>
-              <SelectTrigger>
-                <SelectValue placeholder="Pilih lapor via..." />
-              </SelectTrigger>
-              <SelectContent>
-                {LAPOR_VIA_OPTIONS.map((opt) => (
-                  <SelectItem key={opt} value={opt}>
-                    {opt}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Controller
+              control={control}
+              name="reportedVia"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pilih lapor via..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {LAPOR_VIA_OPTIONS.map((opt) => (
+                      <SelectItem key={opt} value={opt}>
+                        {opt}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            {errors.reportedVia && <p className="text-[10px] text-destructive">{errors.reportedVia.message}</p>}
           </div>
 
           {/* PERIHAL */}
-          <div className="md:col-span-2 space-y-1">
+          <div className="space-y-1">
             <label className="text-xs font-medium">
               PERIHAL <span className="text-destructive">*</span>
             </label>
-            <Input
-              type="text"
-              required
-              placeholder="Deskripsi singkat perihal gangguan / pekerjaan..."
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-            />
+            <Input type="text" placeholder="Deskripsi singkat perihal gangguan / pekerjaan..." {...register('subject')} />
+            {errors.subject && <p className="text-[10px] text-destructive">{errors.subject.message}</p>}
           </div>
 
           {/* ALAMAT */}
-          <div className="md:col-span-2 space-y-1">
+          <div className="space-y-1">
             <label className="text-xs font-medium">
               ALAMAT <span className="text-destructive">*</span>
             </label>
-            <Textarea
-              required
-              rows={2}
-              placeholder="Alamat lengkap lokasi..."
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              className="resize-none"
-            />
+            <Textarea rows={2} placeholder="Alamat lengkap lokasi..." className="resize-none" {...register('address')} />
+            {errors.address && <p className="text-[10px] text-destructive">{errors.address.message}</p>}
           </div>
 
           {/* PETUGAS 1 */}
@@ -312,13 +326,8 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               PETUGAS 1 <span className="text-destructive">*</span>
             </label>
-            <Input
-              type="text"
-              required
-              placeholder="Nama Petugas 1..."
-              value={officer1}
-              onChange={(e) => setOfficer1(e.target.value)}
-            />
+            <Input type="text" placeholder="Nama Petugas 1..." {...register('officer1')} />
+            {errors.officer1 && <p className="text-[10px] text-destructive">{errors.officer1.message}</p>}
           </div>
 
           {/* PETUGAS 2 */}
@@ -326,13 +335,8 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               PETUGAS 2 <span className="text-destructive">*</span>
             </label>
-            <Input
-              type="text"
-              required
-              placeholder="Nama Petugas 2..."
-              value={officer2}
-              onChange={(e) => setOfficer2(e.target.value)}
-            />
+            <Input type="text" placeholder="Nama Petugas 2..." {...register('officer2')} />
+            {errors.officer2 && <p className="text-[10px] text-destructive">{errors.officer2.message}</p>}
           </div>
 
           {/* POSKO */}
@@ -340,19 +344,26 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               POSKO <span className="text-destructive">*</span>
             </label>
-            <div className="grid grid-cols-2 gap-3">
-              {POSKO_OPTIONS.map((p) => (
-                <Button
-                  type="button"
-                  key={p}
-                  variant={post === p ? 'default' : 'outline'}
-                  onClick={() => setPost(p)}
-                  className="w-full text-xs"
-                >
-                  {p}
-                </Button>
-              ))}
-            </div>
+            <Controller
+              control={control}
+              name="post"
+              render={({ field }) => (
+                <div className="grid grid-cols-2 gap-3">
+                  {POSKO_OPTIONS.map((p) => (
+                    <Button
+                      type="button"
+                      key={p}
+                      variant={field.value === p ? 'default' : 'outline'}
+                      onClick={() => field.onChange(p)}
+                      className="w-full text-xs"
+                    >
+                      {p}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            />
+            {errors.post && <p className="text-[10px] text-destructive">{errors.post.message}</p>}
           </div>
 
           {/* REGU (PENGATUR) */}
@@ -360,18 +371,25 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               REGU (PENGATUR) <span className="text-destructive">*</span>
             </label>
-            <Select value={team} onValueChange={setTeam}>
-              <SelectTrigger>
-                <SelectValue placeholder="Pilih regu..." />
-              </SelectTrigger>
-              <SelectContent>
-                {REGU_OPTIONS.map((r) => (
-                  <SelectItem key={r} value={r}>
-                    {r}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Controller
+              control={control}
+              name="team"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Pilih regu..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {REGU_OPTIONS.map((r) => (
+                      <SelectItem key={r} value={r}>
+                        {r}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+            {errors.team && <p className="text-[10px] text-destructive">{errors.team.message}</p>}
           </div>
         </CardContent>
       </Card>
@@ -403,7 +421,7 @@ export default function Sps4Form() {
               onChange={(e) => setMaterialSearch(e.target.value)}
               className="pl-9"
             />
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
           </div>
 
           {/* Selected Summary Pills */}
@@ -431,7 +449,7 @@ export default function Sps4Form() {
           )}
 
           {/* Material Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1">
             {filteredMaterials.map((mat) => {
               const qty = materialQuantities[mat] || 0;
               return (
@@ -505,7 +523,7 @@ export default function Sps4Form() {
               className="text-xs cursor-pointer h-auto py-2"
             />
             {flyerFiles.length > 0 && (
-              <p className="text-[11px] font-mono mt-2">
+               <p className="text-[11px] font-mono mt-2">
                 {flyerFiles.length} file dipilih: {flyerFiles.map((f) => f.name).join(', ')}
               </p>
             )}
