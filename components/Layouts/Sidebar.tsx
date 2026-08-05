@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { useSession, signOut } from 'next-auth/react';
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 import {
   LayoutDashboard,
   ClipboardList,
@@ -11,11 +11,11 @@ import {
   Zap,
   ChevronRight,
   LogOut,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
 interface NavItem {
   title: string;
@@ -26,21 +26,21 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   {
-    title: 'Dashboard Overview',
-    href: '/',
+    title: "Dashboard Overview",
+    href: "/",
     icon: LayoutDashboard,
   },
   {
-    title: 'Implementasi SPS4',
-    href: '/sps4',
+    title: "Implementasi SPS4",
+    href: "/sps4",
     icon: ClipboardList,
-    badge: 'Form 1',
+    badge: "Form 1",
   },
   {
-    title: 'Pemakaian Material',
-    href: '/material-usage',
+    title: "Pemakaian Material",
+    href: "/material-usage",
     icon: Boxes,
-    badge: 'Form 2',
+    badge: "Form 2",
   },
 ];
 
@@ -52,12 +52,12 @@ export default function Sidebar() {
     <aside className="w-64 border-r border-navy/10 bg-navy text-white flex flex-col h-screen sticky top-0 z-30 shadow-xl">
       {/* Brand Header */}
       <div className="h-16 px-6 border-b border-navy-secondary/60 flex items-center gap-3 bg-navy">
-        <div className="h-10 w-10 rounded-xl bg-white text-navy flex items-center justify-center shadow-md font-bold">
-          <Zap className="h-5 w-5 fill-navy text-navy" />
+        <div className="flex items-center justify-center size-10">
+          <Zap className="h-5 w-5 fill-white text-white" />
         </div>
         <div>
-          <h1 className="font-bold text-sm text-white tracking-tight leading-none">
-            MONITORING FORM
+          <h1 className="font-medium text-sm text-white tracking-tight leading-none">
+            Monitoring Form
           </h1>
           <span className="text-[10px] text-white/70 font-mono uppercase tracking-wider">
             SPS4 & Material Unit
@@ -67,10 +67,6 @@ export default function Sidebar() {
 
       {/* Navigation Menu */}
       <div className="flex-1 py-6 px-3 space-y-1 overflow-y-auto bg-navy">
-        <div className="px-3 pb-2 text-[10px] font-semibold text-white/50 uppercase tracking-wider">
-          Main Navigation
-        </div>
-
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
@@ -80,17 +76,19 @@ export default function Sidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                'group flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-color duration-200 outline-0 focus-visible:outline-0 focus:ring-0',
+                "group flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-color duration-200 outline-0 focus-visible:outline-0 focus:ring-0",
                 isActive
-                  ? 'bg-navy-secondary text-white shadow-sm'
-                  : 'text-white/80 hover:text-white hover:bg-navy-secondary/50'
+                  ? "bg-navy-secondary text-white shadow-sm"
+                  : "text-white/80 hover:text-white hover:bg-navy-secondary/50",
               )}
             >
               <div className="flex items-center gap-3">
                 <Icon
                   className={cn(
-                    'h-4 w-4 transition-transform duration-200 group-hover:scale-110',
-                    isActive ? 'text-white' : 'text-white/70 group-hover:text-white'
+                    "h-4 w-4 transition-transform duration-200 group-hover:scale-110",
+                    isActive
+                      ? "text-white"
+                      : "text-white/70 group-hover:text-white",
                   )}
                 />
                 <span>{item.title}</span>
@@ -103,8 +101,8 @@ export default function Sidebar() {
               ) : (
                 <ChevronRight
                   className={cn(
-                    'h-3.5 w-3.5 opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0',
-                    isActive && 'opacity-100 translate-x-0 text-white'
+                    "h-3.5 w-3.5 opacity-0 -translate-x-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0",
+                    isActive && "opacity-100 translate-x-0 text-white",
                   )}
                 />
               )}
@@ -117,17 +115,17 @@ export default function Sidebar() {
       <div className="p-4 border-t border-navy-secondary/60 bg-navy-secondary/30 flex flex-col gap-3">
         <div className="flex items-center gap-3">
           <Avatar className="h-9 w-9 border border-white/20">
-            <AvatarImage src={session?.user?.image || ''} />
+            <AvatarImage src={session?.user?.image || ""} />
             <AvatarFallback className="bg-navy-light text-white text-xs">
-              {session?.user?.name?.charAt(0) || 'U'}
+              {session?.user?.name?.charAt(0) || "U"}
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col overflow-hidden">
             <p className="text-xs font-medium text-white truncate">
-              {session?.user?.name || 'Admin User'}
+              {session?.user?.name || "Admin User"}
             </p>
             <p className="text-[10px] text-white/60 truncate">
-              {session?.user?.email || 'admin@example.com'}
+              {session?.user?.email || "admin@example.com"}
             </p>
           </div>
         </div>
@@ -136,7 +134,7 @@ export default function Sidebar() {
           variant="ghost"
           size="sm"
           className="w-full justify-start text-white/80 hover:text-white hover:bg-white/10 text-xs"
-          onClick={() => signOut({ callbackUrl: '/login' })}
+          onClick={() => signOut({ callbackUrl: "/login" })}
         >
           <LogOut className="h-4 w-4 mr-2" />
           Sign Out
