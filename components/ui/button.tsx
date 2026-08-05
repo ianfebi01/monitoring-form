@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-navy text-primary-foreground hover:bg-transparent hover:boder hover:border-navy hover:text-navy",
+          "bg-navy text-primary-foreground hover:bg-white hover:boder hover:border-navy hover:text-navy",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
@@ -42,8 +42,21 @@ const buttonVariants = cva(
   },
 );
 
-const Button = React.forwardRef<HTMLButtonElement, React.ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }>(
-  ({ className, variant = "default", size = "default", asChild = false, ...props }, ref) => {
+const Button = React.forwardRef<
+  HTMLButtonElement,
+  React.ComponentProps<"button"> &
+    VariantProps<typeof buttonVariants> & { asChild?: boolean }
+>(
+  (
+    {
+      className,
+      variant = "default",
+      size = "default",
+      asChild = false,
+      ...props
+    },
+    ref,
+  ) => {
     const Comp = asChild ? Slot.Root : "button";
 
     return (
@@ -56,7 +69,7 @@ const Button = React.forwardRef<HTMLButtonElement, React.ComponentProps<"button"
         {...props}
       />
     );
-  }
+  },
 );
 Button.displayName = "Button";
 

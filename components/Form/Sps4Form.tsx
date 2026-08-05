@@ -118,16 +118,39 @@ export default function Sps4Form() {
 
   const handleFileUpload = async (files: File[]) => {
     if (!files.length) return [];
-    const formData = new FormData();
-    files.forEach((f) => formData.append('files', f));
+    
+    const fileMetadata = files.map(f => ({
+      filename: f.name,
+      contentType: f.type || 'application/octet-stream',
+    }));
 
     const res = await fetch('/api/upload', {
       method: 'POST',
-      body: formData,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ files: fileMetadata }),
     });
+    
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'File upload failed');
-    return data.urls as string[];
+    if (!res.ok) throw new Error(data.error || 'Failed to get presigned URLs');
+
+    const uploadPromises = data.files.map(async (fileData: any, index: number) => {
+      const file = files[index];
+      const uploadRes = await fetch(fileData.presignedUrl, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': file.type || 'application/octet-stream',
+        },
+        body: file,
+      });
+
+      if (!uploadRes.ok) {
+        throw new Error(`Failed to upload ${file.name}`);
+      }
+
+      return fileData.publicUrl as string;
+    });
+
+    return await Promise.all(uploadPromises);
   };
 
   const onSubmit = async (values: FormValues) => {
