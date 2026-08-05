@@ -36,6 +36,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { format, parseISO } from 'date-fns';
+import { id } from 'date-fns/locale';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
 
 const formSchema = z.object({
   reportDate: z.string().min(1, 'Tanggal laporan wajib diisi'),
@@ -234,10 +239,38 @@ export default function Sps4Form() {
             <label className="text-xs font-medium">
               TANGGAL <span className="text-destructive">*</span>
             </label>
-            <div className="relative">
-              <Input type="date" {...register('reportDate')} className="pl-10" />
-              <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-            </div>
+            <Controller
+              control={control}
+              name="reportDate"
+              render={({ field }) => {
+                const dateVal = field.value ? parseISO(field.value) : undefined;
+                return (
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        type="button"
+                        variant={"outline"}
+                        className={cn(
+                          "w-full justify-start text-left font-normal h-9 px-3",
+                          !field.value && "text-muted-foreground"
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {field.value ? format(dateVal as Date, "dd MMMM yyyy", { locale: id }) : <span>Pilih tanggal</span>}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={dateVal}
+                        onSelect={(date) => field.onChange(date ? format(date, 'yyyy-MM-dd') : '')}
+                        locale={id}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                );
+              }}
+            />
             {errors.reportDate && <p className="text-[10px] text-destructive">{errors.reportDate.message}</p>}
           </div>
 
