@@ -51,7 +51,7 @@ export default function DashboardPage() {
 
       <div className="p-8 space-y-8 max-w-7xl mx-auto">
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           {/* Card 1: SPS4 Submissions */}
           <Card className="bg-card hover:bg-muted/50 transition-colors border-none shadow-sm relative overflow-hidden">
             <CardContent className="p-5">
@@ -94,51 +94,6 @@ export default function DashboardPage() {
               <div className="mt-4 flex items-center gap-1.5 text-[11px] font-medium text-secondary-foreground">
                 <TrendingUp className="h-3.5 w-3.5" />
                 <span>Material items tracked</span>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Card 3: Posko Coverage */}
-          <Card className="bg-card hover:bg-muted/50 transition-colors border-none shadow-sm relative overflow-hidden">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                    Posko Operasional
-                  </p>
-                  <h3 className="text-2xl font-black mt-1 font-mono">
-                    2 <span className="text-xs font-normal text-muted-foreground">Posko</span>
-                  </h3>
-                </div>
-                <div className="p-3 rounded-xl bg-muted border text-muted-foreground">
-                  <MapPin className="h-6 w-6" />
-                </div>
-              </div>
-              <div className="mt-4 text-[11px] text-muted-foreground font-mono font-semibold">
-                CILEDUG & BINTARO
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Card 4: Verified Evidences */}
-          <Card className="bg-card hover:bg-muted/50 transition-colors border-none shadow-sm relative overflow-hidden">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                    Verified Evidences
-                  </p>
-                  <h3 className="text-2xl font-black mt-1 font-mono text-emerald-600">
-                    100%
-                  </h3>
-                </div>
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600">
-                  <ShieldCheck className="h-6 w-6" />
-                </div>
-              </div>
-              <div className="mt-4 flex items-center gap-1.5 text-[11px] text-emerald-600 font-medium">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Flyer, Rating & Pelaksanaan</span>
               </div>
             </CardContent>
           </Card>
