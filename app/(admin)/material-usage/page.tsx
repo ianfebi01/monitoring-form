@@ -9,6 +9,9 @@ import { PlusCircle, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Eye, Package } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface MaterialUsageRecord {
   id: string;
@@ -27,6 +30,7 @@ interface MaterialUsageRecord {
 export default function MaterialUsageListPage() {
   const [records, setRecords] = useState<MaterialUsageRecord[]>( [] );
   const [loading, setLoading] = useState( true );
+  const [selectedRecord, setSelectedRecord] = useState<MaterialUsageRecord | null>( null );
 
   const fetchRecords = async () => {
     setLoading( true );
@@ -87,6 +91,15 @@ export default function MaterialUsageListPage() {
       ),
     },
     {
+      accessorKey : 'address',
+      header      : 'Alamat',
+      cell        : ( { row } ) => (
+        <span className="text-[11px] max-w-37.5 truncate block" title={row.original.address}>
+          {row.original.address}
+        </span>
+      ),
+    },
+    {
       accessorKey : 'material_used',
       header      : 'Material Terpakai',
       cell        : ( { row } ) => (
@@ -130,18 +143,38 @@ export default function MaterialUsageListPage() {
       ),
     },
     {
+      accessorKey : 'created_at',
+      header      : 'Waktu Input',
+      cell        : ( { row } ) => (
+        <span className="text-muted-foreground text-[11px] font-mono">
+          {format( new Date( row.original.created_at ), 'dd MMM yy HH:mm' )}
+        </span>
+      ),
+    },
+    {
       id     : 'actions',
       header : 'Actions',
       cell   : ( { row } ) => (
-        <Button
-          variant="destructive"
-          size="icon"
-          className="h-7 w-7"
-          onClick={() => handleDelete( row.original.id )}
-          title="Delete Record"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-7 w-7"
+            onClick={() => setSelectedRecord( row.original )}
+            title="View Details"
+          >
+            <Eye className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            variant="destructive"
+            size="icon"
+            className="h-7 w-7"
+            onClick={() => handleDelete( row.original.id )}
+            title="Delete Record"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </div>
       ),
     },
   ];
@@ -157,20 +190,95 @@ export default function MaterialUsageListPage() {
         <DataTable
           columns={columns}
           data={records}
-          searchPlaceholder="Cari no gangguan, ID pelanggan, material, no LG..."
-          exportFileName="Pemakaian_Material_Export"
+          searchPlaceholder="Cari material, petugas, posko..."
+          exportFileName="Log_Pemakaian_Material"
           renderToolbar={
             <Button asChild>
               <Link href="/material-usage/new"
                 target="_blank"
               >
-                <PlusCircle className="h-4 w-4 mr-2" />
-                Input Material
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Input Material Usage
               </Link>
             </Button>
           }
         />
       </div>
+
+      <Dialog open={!!selectedRecord}
+        onOpenChange={( open ) => !open && setSelectedRecord( null )}
+      >
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
+          <DialogHeader className="border-b pb-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-secondary text-secondary-foreground">
+                <Package className="h-5 w-5" />
+              </div>
+              <div>
+                <DialogTitle className="text-base font-bold">
+                  Detail Penggunaan Material: {selectedRecord?.material_used}
+                </DialogTitle>
+                <DialogDescription className="text-xs">
+                  Posko {selectedRecord?.post} • Petugas {selectedRecord?.officer}
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <ScrollArea className="flex-1 pr-4">
+            {selectedRecord && (
+              <div className="space-y-6 pt-4 pb-4">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="text-muted-foreground block text-xs">Tanggal:</span>
+                    <span className="font-mono font-semibold">
+                      {format( new Date( selectedRecord.usage_date ), 'yyyy-MM-dd' )}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground block text-xs">No Gangguan:</span>
+                    <span className="font-mono font-medium">
+                      {selectedRecord.outage_number}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground block text-xs">ID Pelanggan:</span>
+                    <span className="font-mono">{selectedRecord.customer_id}</span>
+                  </div>
+                  <div>
+                    <span className="text-muted-foreground block text-xs">No LG:</span>
+                    <span className="font-mono">{selectedRecord.lg_number}</span>
+                  </div>
+                  <div className="col-span-2">
+                    <span className="text-muted-foreground block text-xs">Alamat:</span>
+                    <span>{selectedRecord.address}</span>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-muted/50 border">
+                  <h4 className="text-xs font-semibold mb-3 flex items-center gap-2">
+                    <Package className="h-4 w-4 text-muted-foreground" />
+                    Material Terpakai
+                  </h4>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="default"
+                      className="font-mono text-sm px-3 py-1"
+                    >
+                      {selectedRecord.material_used} <strong className="ml-2 opacity-80">x{selectedRecord.quantity}</strong>
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            )}
+          </ScrollArea>
+
+          <div className="flex justify-end pt-4 border-t">
+            <Button onClick={() => setSelectedRecord( null )}>
+              Tutup
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
