@@ -4,7 +4,8 @@ if ( !process.env.MONGODB_URI && process.env.NODE_ENV === 'production' ) {
   throw new Error( 'Please define the MONGODB_URI environment variable. If using Vercel, ensure the MongoDB Atlas integration is connected.' );
 }
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/monitoring_form';
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017';
+const MONGODB_DB_NAME = process.env.MONGODB_DB_NAME || 'monitoring_form';
 
 let client: MongoClient;
 let clientPromise: Promise<MongoClient>;
@@ -31,5 +32,5 @@ export default clientPromise;
 export async function getDb(): Promise<Db> {
   const client = await clientPromise;
   
-  return client.db();
+  return client.db( MONGODB_DB_NAME );
 }
