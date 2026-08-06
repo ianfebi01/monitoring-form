@@ -40,46 +40,52 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { cn, sanitizeInput } from "@/lib/utils";
 
-const formSchema = z.object( {
-  outageNumber : z
+const formSchema = z.object({
+  outageNumber: z
     .string()
-    .min( 1, "Nomor gangguan wajib diisi" )
-    .max( 17, "Maksimal 17 karakter" ),
-  customerId : z
+    .min(1, "Nomor gangguan wajib diisi")
+    .max(17, "Maksimal 17 karakter"),
+  customerId: z
     .string()
-    .min( 1, "ID Pelanggan wajib diisi" )
-    .max( 16, "Maksimal 16 karakter" ),
-  address : z
+    .min(1, "ID Pelanggan wajib diisi")
+    .max(16, "Maksimal 16 karakter"),
+  address: z
     .string()
-    .min( 1, "Alamat wajib diisi" )
-    .max( 255, "Maksimal 255 karakter" ),
-  post    : z.string().min( 1, "Posko wajib dipilih" ),
-  officer : z
+    .min(1, "Alamat wajib diisi")
+    .max(255, "Maksimal 255 karakter"),
+  post: z.string().min(1, "Posko wajib dipilih"),
+  officer: z
     .string()
-    .min( 1, "Petugas wajib diisi" )
-    .max( 100, "Maksimal 100 karakter" ),
-  usageDate : z.string().min( 1, "Tanggal wajib diisi" ),
-  lgNumber  : z
+    .min(1, "Petugas wajib diisi")
+    .max(100, "Maksimal 100 karakter"),
+  usageDate: z.string().min(1, "Tanggal wajib diisi"),
+  lgNumber: z
     .string()
-    .min( 1, "Nomor LG wajib diisi" )
-    .max( 50, "Maksimal 50 karakter" ),
-  materialUsed : z.string().min( 1, "Material wajib dipilih" ),
-  quantity     : z.preprocess(
-    ( val ) => ( val === "" || val === undefined || val === null ? undefined : Number( val ) ),
-    z.number( { required_error : "Jumlah wajib diisi", invalid_type_error : "Jumlah harus berupa angka" } )
-      .min( 0, "Jumlah minimal 0" )
-      .max( 9999, "Maksimal 9999" )
+    .min(1, "Nomor LG wajib diisi")
+    .max(50, "Maksimal 50 karakter"),
+  materialUsed: z.string().min(1, "Material wajib dipilih"),
+  quantity: z.preprocess(
+    (val) =>
+      val === "" || val === undefined || val === null ? undefined : Number(val),
+    z
+      .number({
+        required_error: "Jumlah wajib diisi",
+        invalid_type_error: "Jumlah harus berupa angka",
+      })
+      .int("Harus berupa bilangan bulat")
+      .min(0, "Jumlah minimal 0")
+      .max(9999, "Maksimal 9999"),
   ),
-} );
+});
 
 type FormValues = z.infer<typeof formSchema>;
 
 export default function MaterialUsageForm() {
   const router = useRouter();
-  const [loading, setLoading] = useState( false );
-  const [errorMsg, setErrorMsg] = useState( "" );
-  const [successMsg, setSuccessMsg] = useState( "" );
-  const [isSubmitted, setIsSubmitted] = useState( false );
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
+  const [isSubmitted, setIsSubmitted] = useState(false);
 
   const {
     register,
@@ -87,59 +93,59 @@ export default function MaterialUsageForm() {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<FormValues>( {
-    resolver      : zodResolver( formSchema ),
-    defaultValues : {
-      outageNumber : "",
-      customerId   : "",
-      address      : "",
-      post         : POSKO_OPTIONS[0],
-      officer      : "",
-      usageDate    : new Date().toISOString().slice( 0, 10 ),
-      lgNumber     : "",
-      materialUsed : MATERIAL_LIST[0],
-      quantity     : 0,
+  } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      outageNumber: "",
+      customerId: "",
+      address: "",
+      post: POSKO_OPTIONS[0],
+      officer: "",
+      usageDate: new Date().toISOString().slice(0, 10),
+      lgNumber: "",
+      materialUsed: MATERIAL_LIST[0],
+      quantity: 0,
     },
-  } );
+  });
 
-  const onSubmit = async ( values: FormValues ) => {
-    setLoading( true );
-    setErrorMsg( "" );
-    setSuccessMsg( "" );
+  const onSubmit = async (values: FormValues) => {
+    setLoading(true);
+    setErrorMsg("");
+    setSuccessMsg("");
 
     try {
       const payload = {
-        outage_number : sanitizeInput( values.outageNumber ),
-        address       : sanitizeInput( values.address ),
-        post          : sanitizeInput( values.post ),
-        officer       : sanitizeInput( values.officer ),
-        usage_date    : sanitizeInput( values.usageDate ),
-        customer_id   : sanitizeInput( values.customerId ),
-        material_used : sanitizeInput( values.materialUsed ),
-        quantity      : values.quantity,
-        lg_number     : sanitizeInput( values.lgNumber ),
+        outage_number: sanitizeInput(values.outageNumber),
+        address: sanitizeInput(values.address),
+        post: sanitizeInput(values.post),
+        officer: sanitizeInput(values.officer),
+        usage_date: sanitizeInput(values.usageDate),
+        customer_id: sanitizeInput(values.customerId),
+        material_used: sanitizeInput(values.materialUsed),
+        quantity: values.quantity,
+        lg_number: sanitizeInput(values.lgNumber),
       };
 
-      const res = await fetch( "/api/material-usage", {
-        method  : "POST",
-        headers : { "Content-Type" : "application/json" },
-        body    : JSON.stringify( payload ),
-      } );
+      const res = await fetch("/api/material-usage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
       const data = await res.json();
-      if ( !res.ok )
-        throw new Error( data.error || "Failed to record material usage" );
+      if (!res.ok)
+        throw new Error(data.error || "Failed to record material usage");
 
-      setSuccessMsg( "Form Pemakaian Material berhasil disimpan!" );
-      setIsSubmitted( true );
-    } catch ( err: any ) {
-      setErrorMsg( err.message || "Terjadi kesalahan saat menyimpan data" );
+      setSuccessMsg("Form Pemakaian Material berhasil disimpan!");
+      setIsSubmitted(true);
+    } catch (err: any) {
+      setErrorMsg(err.message || "Terjadi kesalahan saat menyimpan data");
     } finally {
-      setLoading( false );
+      setLoading(false);
     }
   };
 
-  if ( isSubmitted ) {
+  if (isSubmitted) {
     return (
       <div className="flex flex-col items-center justify-center space-y-6 max-w-2xl mx-auto pb-12 mt-12">
         <div className="h-24 w-24 bg-emerald-100 rounded-full flex items-center justify-center">
@@ -154,17 +160,15 @@ export default function MaterialUsageForm() {
         <div className="flex gap-4 pt-6">
           <Button
             onClick={() => {
-              setIsSubmitted( false );
-              setSuccessMsg( "" );
+              setIsSubmitted(false);
+              setSuccessMsg("");
               reset();
             }}
             className="px-8"
           >
             Isi Form Lagi
           </Button>
-          <Button variant="outline"
-onClick={() => router.push( "/" )}
-          >
+          <Button variant="outline" onClick={() => router.push("/")}>
             Ke Beranda
           </Button>
         </div>
@@ -174,7 +178,7 @@ onClick={() => router.push( "/" )}
 
   return (
     <form
-      onSubmit={handleSubmit( onSubmit )}
+      onSubmit={handleSubmit(onSubmit)}
       className="space-y-8 max-w-2xl mx-auto pb-12"
     >
       {/* Top Banner Notice */}
@@ -228,8 +232,8 @@ onClick={() => router.push( "/" )}
             <Controller
               control={control}
               name="usageDate"
-              render={( { field } ) => {
-                const dateVal = field.value ? parseISO( field.value ) : undefined;
+              render={({ field }) => {
+                const dateVal = field.value ? parseISO(field.value) : undefined;
 
                 return (
                   <Popover>
@@ -244,22 +248,20 @@ onClick={() => router.push( "/" )}
                       >
                         <CalendarIcon className="mr-2 h-4 w-4" />
                         {field.value ? (
-                          format( dateVal as Date, "dd MMMM yyyy", {
-                            locale : id,
-                          } )
+                          format(dateVal as Date, "dd MMMM yyyy", {
+                            locale: id,
+                          })
                         ) : (
                           <span>Pilih tanggal</span>
                         )}
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0"
-align="start"
-                    >
+                    <PopoverContent className="w-auto p-0" align="start">
                       <Calendar
                         mode="single"
                         selected={dateVal}
-                        onSelect={( date ) =>
-                          field.onChange( date ? format( date, "yyyy-MM-dd" ) : "" )
+                        onSelect={(date) =>
+                          field.onChange(date ? format(date, "yyyy-MM-dd") : "")
                         }
                         locale={id}
                       />
@@ -284,7 +286,7 @@ align="start"
               type="text"
               maxLength={17}
               placeholder="Masukkan nomor gangguan..."
-              {...register( "outageNumber" )}
+              {...register("outageNumber")}
             />
             {errors.outageNumber && (
               <p className="text-[10px] text-destructive">
@@ -302,7 +304,7 @@ align="start"
               type="text"
               maxLength={16}
               placeholder="Masukkan ID Pelanggan..."
-              {...register( "customerId" )}
+              {...register("customerId")}
             />
             {errors.customerId && (
               <p className="text-[10px] text-destructive">
@@ -321,7 +323,7 @@ align="start"
               maxLength={255}
               placeholder="Alamat lokasi..."
               className="resize-none"
-              {...register( "address" )}
+              {...register("address")}
             />
             {errors.address && (
               <p className="text-[10px] text-destructive">
@@ -338,21 +340,17 @@ align="start"
             <Controller
               control={control}
               name="post"
-              render={( { field } ) => (
-                <Select value={field.value}
-onValueChange={field.onChange}
-                >
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih posko..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {POSKO_OPTIONS.map( ( p ) => (
-                      <SelectItem key={p}
-value={p}
-                      >
+                    {POSKO_OPTIONS.map((p) => (
+                      <SelectItem key={p} value={p}>
                         {p}
                       </SelectItem>
-                    ) )}
+                    ))}
                   </SelectContent>
                 </Select>
               )}
@@ -373,7 +371,7 @@ value={p}
               type="text"
               maxLength={100}
               placeholder="Nama Petugas..."
-              {...register( "officer" )}
+              {...register("officer")}
             />
             {errors.officer && (
               <p className="text-[10px] text-destructive">
@@ -391,7 +389,7 @@ value={p}
               type="text"
               maxLength={50}
               placeholder="Nomor LG..."
-              {...register( "lgNumber" )}
+              {...register("lgNumber")}
             />
             {errors.lgNumber && (
               <p className="text-[10px] text-destructive">
@@ -408,21 +406,17 @@ value={p}
             <Controller
               control={control}
               name="materialUsed"
-              render={( { field } ) => (
-                <Select value={field.value}
-onValueChange={field.onChange}
-                >
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger>
                     <SelectValue placeholder="Pilih material..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {MATERIAL_LIST.map( ( mat ) => (
-                      <SelectItem key={mat}
-value={mat}
-                      >
+                    {MATERIAL_LIST.map((mat) => (
+                      <SelectItem key={mat} value={mat}>
                         {mat}
                       </SelectItem>
-                    ) )}
+                    ))}
                   </SelectContent>
                 </Select>
               )}
@@ -439,10 +433,16 @@ value={mat}
             <label className="text-xs font-medium">
               JUMLAH MATERIAL <span className="text-destructive">*</span>
             </label>
-            <Input type="number"
-min={0}
-max={9999}
-{...register( "quantity" )}
+            <Input
+              type="number"
+              min={0}
+              max={9999}
+              {...register("quantity")}
+              onKeyDown={(e) => {
+                if (["e", "E", "+", "-", ".", ","].includes(e.key)) {
+                  e.preventDefault();
+                }
+              }}
             />
             {errors.quantity && (
               <p className="text-[10px] text-destructive">
@@ -458,14 +458,12 @@ max={9999}
         <Button
           type="button"
           variant="outline"
-          onClick={() => router.push( "/material-usage" )}
+          onClick={() => router.push("/material-usage")}
         >
           Batal
         </Button>
 
-        <Button type="submit"
-disabled={loading}
-        >
+        <Button type="submit" disabled={loading}>
           {loading ? "Menyimpan..." : "Simpan Pemakaian Material"}
         </Button>
       </div>
