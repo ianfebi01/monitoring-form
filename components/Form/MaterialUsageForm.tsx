@@ -147,7 +147,7 @@ export default function MaterialUsageForm() {
 
   if (isSubmitted) {
     return (
-      <div className="flex flex-col items-center justify-center space-y-6 max-w-2xl mx-auto pb-12 mt-12">
+      <div className="flex flex-col items-center justify-center space-y-6 max-w-2xl mx-auto mt-12">
         <div className="h-24 w-24 bg-emerald-100 rounded-full flex items-center justify-center">
           <CheckCircle2 className="h-12 w-12 text-emerald-600" />
         </div>
@@ -179,7 +179,7 @@ export default function MaterialUsageForm() {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-8 max-w-2xl mx-auto pb-12"
+      className="space-y-8 max-w-2xl mx-auto"
     >
       {/* Top Banner Notice */}
       <Card className="border-none shadow-sm bg-card">
@@ -454,7 +454,7 @@ export default function MaterialUsageForm() {
       </Card>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-end gap-4 pt-4">
+      <div className="flex items-center justify-end gap-4">
         <Button
           type="button"
           variant="outline"

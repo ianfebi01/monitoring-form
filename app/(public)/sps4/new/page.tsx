@@ -4,7 +4,7 @@ import Sps4Form from "@/components/Form/Sps4Form";
 
 export default function NewSps4Page() {
   return (
-    <div className="flex-1 pb-12">
+    <div className="flex-1">
       <Header
         title="Form Implementasi SPS4"
         description="Input laporan baru pelaksanaan SPS4 dan pemakaian material unit"
