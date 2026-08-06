@@ -215,7 +215,7 @@ return json.data || [];
             onRowClick={( report ) => setSelectedReport( report )}
             searchPlaceholder="Cari no laporan, perihal, petugas, posko..."
             exportFileName="Implementasi_SPS4_Export"
-            defaultSorting={[{ id: 'created_at', desc: true }]}
+            defaultSorting={[{ id : 'created_at', desc : true }]}
             renderToolbar={
               <Button asChild>
                 <Link href="/sps4/new"
