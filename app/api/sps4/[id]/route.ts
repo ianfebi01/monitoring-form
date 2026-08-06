@@ -20,11 +20,12 @@ export async function GET(
     const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL?.replace( /\/$/, '' ) || '';
     const transformUrl = ( url: string ) => {
       if ( !url ) return url;
-      if ( url.startsWith( '/uploads' ) ) {
-        return `${R2_PUBLIC_URL}${url}`;
+      const uploadsIndex = url.indexOf( '/uploads/' );
+      if ( uploadsIndex !== -1 ) {
+        return `${R2_PUBLIC_URL}${url.substring( uploadsIndex )}`;
       }
       
-return url;
+      return url;
     };
 
     return NextResponse.json( {
