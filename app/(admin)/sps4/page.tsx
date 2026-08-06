@@ -6,11 +6,12 @@ import Header from '@/components/Layouts/Header';
 import DataTable from '@/components/DataTable';
 import { ColumnDef } from '@tanstack/react-table';
 import {
-  PlusCircle,
   Eye,
-  Trash2,
   Layers,
   Package,
+  PlusCircle,
+  Trash2,
+  Loader2,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 interface Sps4Report {
   id: string;
@@ -44,41 +46,37 @@ interface Sps4Report {
 }
 
 export default function Sps4ListPage() {
-  const [reports, setReports] = useState<Sps4Report[]>( [] );
-  const [loading, setLoading] = useState( true );
+  const queryClient = useQueryClient();
   const [selectedReport, setSelectedReport] = useState<Sps4Report | null>( null );
 
-  const fetchReports = async () => {
-    setLoading( true );
-    try {
+  const { data: reports = [], isLoading } = useQuery<Sps4Report[]>( {
+    queryKey : ['sps4Reports'],
+    queryFn  : async () => {
       const res = await fetch( '/api/sps4' );
-      if ( res.ok ) {
-        const json = await res.json();
-        setReports( json.data || [] );
-      }
-    } catch ( err ) {
-      console.error( 'Error loading SPS4 data:', err );
-    } finally {
-      setLoading( false );
+      if ( !res.ok ) throw new Error( 'Failed to fetch' );
+      const json = await res.json();
+      
+return json.data || [];
     }
-  };
+  } );
 
-  useEffect( () => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchReports();
-  }, [] );
-
-  const handleDelete = async ( id: string ) => {
-    if ( !confirm( 'Apakah Anda yakin ingin menghapus laporan ini?' ) ) return;
-    try {
+  const deleteMutation = useMutation( {
+    mutationFn : async ( id: string ) => {
       const res = await fetch( `/api/sps4/${id}`, { method : 'DELETE' } );
-      if ( res.ok ) {
-        setReports( ( prev ) => prev.filter( ( r ) => r.id !== id ) );
-        if ( selectedReport?.id === id ) setSelectedReport( null );
-      }
-    } catch ( err ) {
+      if ( !res.ok ) throw new Error( 'Failed to delete' );
+    },
+    onSuccess : ( _, deletedId ) => {
+      queryClient.invalidateQueries( { queryKey : ['sps4Reports'] } );
+      if ( selectedReport?.id === deletedId ) setSelectedReport( null );
+    },
+    onError : ( err ) => {
       console.error( 'Error deleting report:', err );
     }
+  } );
+
+  const handleDelete = ( id: string ) => {
+    if ( !confirm( 'Apakah Anda yakin ingin menghapus laporan ini?' ) ) return;
+    deleteMutation.mutate( id );
   };
 
   const columns: ColumnDef<Sps4Report>[] = [
@@ -163,7 +161,7 @@ export default function Sps4ListPage() {
             variant="outline"
             size="icon"
             className="h-7 w-7"
-            onClick={(e) => {
+            onClick={( e ) => {
               e.stopPropagation();
               setSelectedReport( row.original );
             }}
@@ -175,7 +173,7 @@ export default function Sps4ListPage() {
             variant="destructive"
             size="icon"
             className="h-7 w-7"
-            onClick={(e) => {
+            onClick={( e ) => {
               e.stopPropagation();
               handleDelete( row.original.id );
             }}
@@ -196,23 +194,30 @@ export default function Sps4ListPage() {
       />
 
       <div className="p-8 space-y-6 max-w-7xl mx-auto">
-        <DataTable
-          columns={columns}
-          data={reports}
-          onRowClick={( report ) => setSelectedReport( report )}
-          searchPlaceholder="Cari no laporan, perihal, petugas, posko..."
-          exportFileName="Implementasi_SPS4_Export"
-          renderToolbar={
-            <Button asChild>
-              <Link href="/sps4/new"
-                target="_blank"
-              >
-                <PlusCircle className="h-4 w-4 mr-2" />
-                Form SPS4 Baru
-              </Link>
-            </Button>
-          }
-        />
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center h-64 border rounded-xl bg-card">
+            <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
+            <p className="text-sm text-muted-foreground">Memuat data Implementasi SPS4...</p>
+          </div>
+        ) : (
+          <DataTable
+            columns={columns}
+            data={reports}
+            onRowClick={( report ) => setSelectedReport( report )}
+            searchPlaceholder="Cari no laporan, perihal, petugas, posko..."
+            exportFileName="Implementasi_SPS4_Export"
+            renderToolbar={
+              <Button asChild>
+                <Link href="/sps4/new"
+                  target="_blank"
+                >
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Input SPS4
+                </Link>
+              </Button>
+            }
+          />
+        )}
       </div>
 
       {/* Detail Modal */}

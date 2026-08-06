@@ -27,24 +27,24 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   {
-    title: "Dashboard Overview",
-    href: "/",
-    icon: LayoutDashboard,
+    title : "Dashboard Overview",
+    href  : "/",
+    icon  : LayoutDashboard,
   },
   {
-    title: "Implementasi SPS4",
-    href: "/sps4",
-    icon: ClipboardList,
+    title : "Implementasi SPS4",
+    href  : "/sps4",
+    icon  : ClipboardList,
   },
   {
-    title: "TL WO & Pemakaian Material",
-    href: "/material-usage",
-    icon: Boxes,
+    title : "TL WO & Pemakaian Material",
+    href  : "/material-usage",
+    icon  : Boxes,
   },
   {
-    title: "Manajemen Admin",
-    href: "/settings/users",
-    icon: Users,
+    title : "Manajemen Admin",
+    href  : "/settings/users",
+    icon  : Users,
   },
 ];
 
@@ -72,7 +72,7 @@ export function SidebarContent() {
       {/* Navigation Menu */}
       {!!session?.user && (
         <div className="flex-1 py-6 px-3 space-y-1 overflow-y-auto bg-navy">
-          {navItems.map((item) => {
+          {navItems.map( ( item ) => {
             const isActive = pathname === item.href;
             const Icon = item.icon;
 
@@ -112,7 +112,7 @@ export function SidebarContent() {
                 )}
               </Link>
             );
-          })}
+          } )}
         </div>
       )}
 
@@ -123,7 +123,7 @@ export function SidebarContent() {
             <Avatar className="h-9 w-9 border border-white/20">
               <AvatarImage src={session?.user?.image || ""} />
               <AvatarFallback className="bg-navy-light text-white text-xs">
-                {session?.user?.name?.charAt(0) || "U"}
+                {session?.user?.name?.charAt( 0 ) || "U"}
               </AvatarFallback>
             </Avatar>
             <div className="flex flex-col overflow-hidden">
@@ -142,7 +142,7 @@ export function SidebarContent() {
             variant="ghost"
             size="sm"
             className="w-full justify-start text-white/80 hover:text-white hover:bg-white/10 text-xs"
-            onClick={() => signOut({ callbackUrl: "/login" })}
+            onClick={() => signOut( { callbackUrl : "/login" } )}
           >
             <LogOut className="h-4 w-4 mr-2" />
             Sign Out

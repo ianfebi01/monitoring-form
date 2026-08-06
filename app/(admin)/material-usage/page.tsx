@@ -5,13 +5,14 @@ import Link from 'next/link';
 import Header from '@/components/Layouts/Header';
 import DataTable from '@/components/DataTable';
 import { ColumnDef } from '@tanstack/react-table';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { PlusCircle, Trash2, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Eye, Package } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 interface MaterialUsageRecord {
   id: string;
@@ -28,40 +29,36 @@ interface MaterialUsageRecord {
 }
 
 export default function MaterialUsageListPage() {
-  const [records, setRecords] = useState<MaterialUsageRecord[]>( [] );
-  const [loading, setLoading] = useState( true );
+  const queryClient = useQueryClient();
   const [selectedRecord, setSelectedRecord] = useState<MaterialUsageRecord | null>( null );
 
-  const fetchRecords = async () => {
-    setLoading( true );
-    try {
+  const { data: records = [], isLoading } = useQuery<MaterialUsageRecord[]>( {
+    queryKey : ['materialUsage'],
+    queryFn  : async () => {
       const res = await fetch( '/api/material-usage' );
-      if ( res.ok ) {
-        const json = await res.json();
-        setRecords( json.data || [] );
-      }
-    } catch ( err ) {
-      console.error( 'Error loading material usage records:', err );
-    } finally {
-      setLoading( false );
+      if ( !res.ok ) throw new Error( 'Failed to fetch' );
+      const json = await res.json();
+      
+return json.data || [];
     }
-  };
+  } );
 
-  useEffect( () => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchRecords();
-  }, [] );
-
-  const handleDelete = async ( id: string ) => {
-    if ( !confirm( 'Apakah Anda yakin ingin menghapus data ini?' ) ) return;
-    try {
+  const deleteMutation = useMutation( {
+    mutationFn : async ( id: string ) => {
       const res = await fetch( `/api/material-usage/${id}`, { method : 'DELETE' } );
-      if ( res.ok ) {
-        setRecords( ( prev ) => prev.filter( ( r ) => r.id !== id ) );
-      }
-    } catch ( err ) {
+      if ( !res.ok ) throw new Error( 'Failed to delete' );
+    },
+    onSuccess : () => {
+      queryClient.invalidateQueries( { queryKey : ['materialUsage'] } );
+    },
+    onError : ( err ) => {
       console.error( 'Error deleting material record:', err );
     }
+  } );
+
+  const handleDelete = ( id: string ) => {
+    if ( !confirm( 'Apakah Anda yakin ingin menghapus data ini?' ) ) return;
+    deleteMutation.mutate( id );
   };
 
   const columns: ColumnDef<MaterialUsageRecord>[] = [
@@ -94,7 +91,9 @@ export default function MaterialUsageListPage() {
       accessorKey : 'address',
       header      : 'Alamat',
       cell        : ( { row } ) => (
-        <span className="text-[11px] max-w-37.5 truncate block" title={row.original.address}>
+        <span className="text-[11px] max-w-37.5 truncate block"
+title={row.original.address}
+        >
           {row.original.address}
         </span>
       ),
@@ -160,7 +159,7 @@ export default function MaterialUsageListPage() {
             variant="outline"
             size="icon"
             className="h-7 w-7"
-            onClick={(e) => {
+            onClick={( e ) => {
               e.stopPropagation();
               setSelectedRecord( row.original );
             }}
@@ -172,7 +171,7 @@ export default function MaterialUsageListPage() {
             variant="destructive"
             size="icon"
             className="h-7 w-7"
-            onClick={(e) => {
+            onClick={( e ) => {
               e.stopPropagation();
               handleDelete( row.original.id );
             }}
@@ -193,23 +192,30 @@ export default function MaterialUsageListPage() {
       />
 
       <div className="p-8 space-y-6 max-w-7xl mx-auto">
-        <DataTable
-          columns={columns}
-          data={records}
-          onRowClick={( record ) => setSelectedRecord( record )}
-          searchPlaceholder="Cari material, petugas, posko..."
-          exportFileName="Log_Pemakaian_Material"
-          renderToolbar={
-            <Button asChild>
-              <Link href="/material-usage/new"
-                target="_blank"
-              >
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Input Material Usage
-              </Link>
-            </Button>
-          }
-        />
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center h-64 border rounded-xl bg-card">
+            <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
+            <p className="text-sm text-muted-foreground">Memuat data pemakaian material...</p>
+          </div>
+        ) : (
+          <DataTable
+            columns={columns}
+            data={records}
+            onRowClick={( record ) => setSelectedRecord( record )}
+            searchPlaceholder="Cari material, petugas, posko..."
+            exportFileName="Log_Pemakaian_Material"
+            renderToolbar={
+              <Button asChild>
+                <Link href="/material-usage/new"
+                  target="_blank"
+                >
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Input Material Usage
+                </Link>
+              </Button>
+            }
+          />
+        )}
       </div>
 
       <Dialog open={!!selectedRecord}

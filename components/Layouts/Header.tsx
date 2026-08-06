@@ -32,7 +32,7 @@ export default function Header( {
               <Button variant="ghost"
 size="icon"
 className="md:hidden"
-            >
+              >
               <Menu className="h-5 w-5 text-navy" />
             </Button>
           </SheetTrigger>
