@@ -160,7 +160,10 @@ export default function MaterialUsageListPage() {
             variant="outline"
             size="icon"
             className="h-7 w-7"
-            onClick={() => setSelectedRecord( row.original )}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedRecord( row.original );
+            }}
             title="View Details"
           >
             <Eye className="h-3.5 w-3.5" />
@@ -169,7 +172,10 @@ export default function MaterialUsageListPage() {
             variant="destructive"
             size="icon"
             className="h-7 w-7"
-            onClick={() => handleDelete( row.original.id )}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete( row.original.id );
+            }}
             title="Delete Record"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -190,6 +196,7 @@ export default function MaterialUsageListPage() {
         <DataTable
           columns={columns}
           data={records}
+          onRowClick={( record ) => setSelectedRecord( record )}
           searchPlaceholder="Cari material, petugas, posko..."
           exportFileName="Log_Pemakaian_Material"
           renderToolbar={

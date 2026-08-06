@@ -163,7 +163,10 @@ export default function Sps4ListPage() {
             variant="outline"
             size="icon"
             className="h-7 w-7"
-            onClick={() => setSelectedReport( row.original )}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedReport( row.original );
+            }}
             title="View Details"
           >
             <Eye className="h-3.5 w-3.5" />
@@ -172,7 +175,10 @@ export default function Sps4ListPage() {
             variant="destructive"
             size="icon"
             className="h-7 w-7"
-            onClick={() => handleDelete( row.original.id )}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete( row.original.id );
+            }}
             title="Delete Record"
           >
             <Trash2 className="h-3.5 w-3.5" />
@@ -193,6 +199,7 @@ export default function Sps4ListPage() {
         <DataTable
           columns={columns}
           data={reports}
+          onRowClick={( report ) => setSelectedReport( report )}
           searchPlaceholder="Cari no laporan, perihal, petugas, posko..."
           exportFileName="Implementasi_SPS4_Export"
           renderToolbar={
