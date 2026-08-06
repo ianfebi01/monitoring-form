@@ -40,7 +40,7 @@ import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { cn } from '@/lib/utils';
+import { cn, sanitizeInput } from '@/lib/utils';
 
 const formSchema = z.object( {
   reportDate   : z.string().min( 1, 'Tanggal laporan wajib diisi' ),
@@ -181,16 +181,16 @@ export default function Sps4Form() {
       }
 
       const payload = {
-        report_date              : values.reportDate,
-        shift                    : values.shift,
-        report_number            : values.reportNumber,
-        subject                  : values.subject,
-        address                  : values.address,
-        officer_1                : values.officer1,
-        officer_2                : values.officer2,
-        post                     : values.post,
-        team                     : values.team,
-        reported_via             : values.reportedVia,
+        report_date              : sanitizeInput(values.reportDate),
+        shift                    : sanitizeInput(values.shift),
+        report_number            : sanitizeInput(values.reportNumber),
+        subject                  : sanitizeInput(values.subject),
+        address                  : sanitizeInput(values.address),
+        officer_1                : sanitizeInput(values.officer1),
+        officer_2                : sanitizeInput(values.officer2),
+        post                     : sanitizeInput(values.post),
+        team                     : sanitizeInput(values.team),
+        reported_via             : sanitizeInput(values.reportedVia),
         materials                : selectedMaterials,
         safety_flyer_evidences   : flyerUrls,
         star_rating_evidence     : ratingUrl,

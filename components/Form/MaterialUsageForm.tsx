@@ -28,7 +28,7 @@ import { format, parseISO } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { cn } from '@/lib/utils';
+import { cn, sanitizeInput } from '@/lib/utils';
 
 const formSchema = z.object( {
   outageNumber : z.string().min( 1, 'Nomor gangguan wajib diisi' ).max( 17, 'Maksimal 17 karakter' ),
@@ -79,15 +79,15 @@ export default function MaterialUsageForm() {
 
     try {
       const payload = {
-        outage_number : values.outageNumber,
-        address       : values.address,
-        post          : values.post,
-        officer       : values.officer,
-        usage_date    : values.usageDate,
-        customer_id   : values.customerId,
-        material_used : values.materialUsed,
+        outage_number : sanitizeInput(values.outageNumber),
+        address       : sanitizeInput(values.address),
+        post          : sanitizeInput(values.post),
+        officer       : sanitizeInput(values.officer),
+        usage_date    : sanitizeInput(values.usageDate),
+        customer_id   : sanitizeInput(values.customerId),
+        material_used : sanitizeInput(values.materialUsed),
         quantity      : values.quantity,
-        lg_number     : values.lgNumber,
+        lg_number     : sanitizeInput(values.lgNumber),
       };
 
       const res = await fetch( '/api/material-usage', {
