@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Package } from 'lucide-react';
 import { format } from 'date-fns';
+import { id as idLocale } from 'date-fns/locale';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -40,7 +41,7 @@ onOpenChange={( open ) => !open && onClose()}
                 <div>
                   <span className="text-muted-foreground block text-xs">Tanggal:</span>
                   <span className="font-mono font-semibold">
-                    {format( new Date( record.usage_date ), 'yyyy-MM-dd' )}
+                    {format( new Date( record.usage_date ), 'dd MMM yyyy', { locale : idLocale } )}
                   </span>
                 </div>
                 <div>

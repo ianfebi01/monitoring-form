@@ -14,6 +14,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { id as idLocale } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -85,7 +86,7 @@ return json.data || [];
       header      : 'Waktu Input',
       cell        : ( { row } ) => (
         <span className="text-muted-foreground text-[11px] font-mono">
-          {format( new Date( row.original.created_at ), 'dd MMM yy HH:mm' )}
+          {format( new Date( row.original.created_at ), 'dd MMM yy HH:mm', { locale : idLocale } )}
         </span>
       ),
     },
@@ -94,7 +95,7 @@ return json.data || [];
       header      : 'Tanggal',
       cell        : ( { row } ) => (
         <span className="font-mono font-medium">
-          {format( new Date( row.original.report_date ), 'yyyy-MM-dd' )}
+          {format( new Date( row.original.report_date ), 'dd MMM yyyy', { locale : idLocale } )}
         </span>
       ),
     },
@@ -258,7 +259,7 @@ return json.data || [];
                   <div>
                     <span className="text-muted-foreground block text-xs">Tanggal:</span>
                     <span className="font-mono font-semibold">
-                      {format( new Date( selectedReport.report_date ), 'yyyy-MM-dd' )}
+                      {format( new Date( selectedReport.report_date ), 'dd MMM yyyy', { locale : idLocale } )}
                     </span>
                   </div>
                   <div>
@@ -309,7 +310,7 @@ return json.data || [];
 
                 {/* Uploaded File Evidences */}
                 <div className="space-y-2 text-sm">
-                  <h4 className="font-semibold text-xs text-muted-foreground">File Evidences</h4>
+                  <h4 className="font-semibold text-xs text-muted-foreground">Bukti File</h4>
                   {selectedReport.star_rating_evidence && (
                     <p className="text-amber-600 font-medium">
                       ★ Eviden Rating Bintang 5:{' '}
@@ -319,7 +320,7 @@ return json.data || [];
                         rel="noreferrer"
                         className="underline font-bold text-foreground"
                       >
-                        View File
+                        Lihat File
                       </a>
                     </p>
                   )}

@@ -1,6 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { MaterialUsageRecord } from './types';
 import { format } from 'date-fns';
+import { id as idLocale } from 'date-fns/locale';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Eye, Trash2 } from 'lucide-react';
@@ -16,7 +17,7 @@ export const getColumns = ( { onView, onDelete }: GetColumnsProps ): ColumnDef<M
     header      : 'Waktu Input',
     cell        : ( { row } ) => (
       <span className="text-muted-foreground text-[11px] font-mono">
-        {format( new Date( row.original.created_at ), 'dd MMM yy HH:mm' )}
+        {format( new Date( row.original.created_at ), 'dd MMM yy HH:mm', { locale : idLocale } )}
       </span>
     ),
   },
@@ -25,7 +26,7 @@ export const getColumns = ( { onView, onDelete }: GetColumnsProps ): ColumnDef<M
     header      : 'Tanggal',
     cell        : ( { row } ) => (
       <span className="font-mono font-medium">
-        {format( new Date( row.original.usage_date ), 'yyyy-MM-dd' )}
+        {format( new Date( row.original.usage_date ), 'dd MMM yyyy', { locale : idLocale } )}
       </span>
     ),
   },

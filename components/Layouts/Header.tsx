@@ -3,6 +3,7 @@
 import React from "react";
 import { Bell, RefreshCw, Calendar } from "lucide-react";
 import { format } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { useSession } from "next-auth/react";
 
@@ -16,10 +17,10 @@ interface HeaderProps {
 }
 
 export default function Header( {
-  title = "Dashboard Overview",
-  description = "Real-time monitoring of SPS4 implementation & material usage",
+  title = "Ringkasan Dashboard",
+  description = "Pemantauan real-time implementasi SPS4 & pemakaian material",
 }: HeaderProps ) {
-  const currentDate = format( new Date(), "EEEE, dd MMMM yyyy" );
+  const currentDate = format( new Date(), "EEEE, dd MMMM yyyy", { locale : idLocale } );
 
   const { data: session } = useSession();
 
@@ -64,7 +65,7 @@ className="w-64 p-0 border-r border-navy/10 bg-navy text-white flex flex-col"
             variant="outline"
             size="icon"
             onClick={() => window.location.reload()}
-            title="Refresh Data"
+            title="Muat Ulang Data"
           >
             <RefreshCw className="h-4 w-4 text-navy-light" />
           </Button>
@@ -73,7 +74,7 @@ className="w-64 p-0 border-r border-navy/10 bg-navy text-white flex flex-col"
             variant="outline"
             size="icon"
             className="relative"
-            title="Notifications"
+            title="Notifikasi"
           >
             <Bell className="h-4 w-4 text-navy-light" />
             <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-navy" />

@@ -125,11 +125,11 @@ export default function DataTable<TData, TValue>( {
           <Button
             variant="outline"
             onClick={exportToExcel}
-            title="Export Excel"
+            title="Ekspor ke Excel"
             className="gap-2 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 border-emerald-200"
           >
             <FileSpreadsheet className="h-4 w-4" />
-            <span className="hidden sm:inline">Export XLSX</span>
+            <span className="hidden sm:inline">Ekspor XLSX</span>
           </Button>
         </div>
       </div>
@@ -177,7 +177,7 @@ export default function DataTable<TData, TValue>( {
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No records found matching your filters.
+                  Tidak ada data yang sesuai dengan pencarian.
                 </TableCell>
               </TableRow>
             )}
@@ -187,13 +187,13 @@ export default function DataTable<TData, TValue>( {
         {/* Bottom Pagination */}
         <div className="px-4 py-3 border-t flex items-center justify-between text-xs text-muted-foreground">
           <div>
-            Showing{' '}
+            Menampilkan{' '}
             <span className="font-semibold text-foreground">
               {table.getState().pagination.pageIndex *
                 table.getState().pagination.pageSize +
                 1}
             </span>{' '}
-            to{' '}
+            hingga{' '}
             <span className="font-semibold text-foreground">
               {Math.min(
                 ( table.getState().pagination.pageIndex + 1 ) *
@@ -201,11 +201,11 @@ export default function DataTable<TData, TValue>( {
                 table.getFilteredRowModel().rows.length
               )}
             </span>{' '}
-            of{' '}
+            dari{' '}
             <span className="font-semibold text-foreground">
               {table.getFilteredRowModel().rows.length}
             </span>{' '}
-            entries
+            data
           </div>
 
           <div className="flex items-center gap-2">
@@ -219,7 +219,7 @@ export default function DataTable<TData, TValue>( {
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <span className="font-medium text-foreground mx-2">
-              Page {table.getState().pagination.pageIndex + 1} of{' '}
+              Halaman {table.getState().pagination.pageIndex + 1} dari{' '}
               {table.getPageCount() || 1}
             </span>
             <Button
