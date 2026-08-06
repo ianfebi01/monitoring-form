@@ -8,6 +8,7 @@ export interface MaterialUsageRecord {
   officer_2?: string | null;
   usage_date: string;
   customer_id: string;
+  customer_name?: string | null;
   material_used: string;
   quantity: number;
   lg_number: string;

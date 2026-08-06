@@ -49,6 +49,10 @@ const formSchema = z.object( {
     .string()
     .min( 1, "ID Pelanggan wajib diisi" )
     .max( 16, "Maksimal 16 karakter" ),
+  customerName : z
+    .string()
+    .min( 1, "Nama Pelanggan wajib diisi" )
+    .max( 100, "Maksimal 100 karakter" ),
   address : z
     .string()
     .min( 1, "Alamat wajib diisi" )
@@ -102,6 +106,7 @@ export default function MaterialUsageForm() {
     defaultValues : {
       outageNumber : "",
       customerId   : "",
+      customerName : "",
       address      : "",
       post         : POSKO_OPTIONS[0],
       officer1     : "",
@@ -127,6 +132,7 @@ export default function MaterialUsageForm() {
         officer_2     : values.officer2 ? sanitizeInput( values.officer2 ) : null,
         usage_date    : sanitizeInput( values.usageDate ),
         customer_id   : sanitizeInput( values.customerId ),
+        customer_name : sanitizeInput( values.customerName ),
         material_used : sanitizeInput( values.materialUsed ),
         quantity      : values.quantity,
         lg_number     : sanitizeInput( values.lgNumber ),
@@ -319,6 +325,24 @@ align="start"
             {errors.customerId && (
               <p className="text-[10px] text-destructive">
                 {errors.customerId.message}
+              </p>
+            )}
+          </div>
+
+          {/* NAMA PELANGGAN */}
+          <div className="space-y-1">
+            <label className="text-xs font-medium">
+              NAMA PELANGGAN <span className="text-destructive">*</span>
+            </label>
+            <Input
+              type="text"
+              maxLength={100}
+              placeholder="Masukkan Nama Pelanggan..."
+              {...register( "customerName" )}
+            />
+            {errors.customerName && (
+              <p className="text-[10px] text-destructive">
+                {errors.customerName.message}
               </p>
             )}
           </div>

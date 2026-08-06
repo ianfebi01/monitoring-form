@@ -61,6 +61,12 @@ onOpenChange={( open ) => !open && onClose()}
                   <span className="text-muted-foreground block text-xs">ID Pelanggan:</span>
                   <span className="font-mono">{record.customer_id}</span>
                 </div>
+                {record.customer_name && (
+                  <div>
+                    <span className="text-muted-foreground block text-xs">Nama Pelanggan:</span>
+                    <span className="font-medium">{record.customer_name}</span>
+                  </div>
+                )}
                 <div>
                   <span className="text-muted-foreground block text-xs">No Gangguan:</span>
                   <span className="font-mono font-medium">
