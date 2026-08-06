@@ -31,15 +31,15 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 
 const formSchema = z.object( {
-  outageNumber : z.string().min( 1, 'Nomor gangguan wajib diisi' ),
-  customerId   : z.string().min( 1, 'ID Pelanggan wajib diisi' ),
-  address      : z.string().min( 1, 'Alamat wajib diisi' ),
+  outageNumber : z.string().min( 1, 'Nomor gangguan wajib diisi' ).max( 17, 'Maksimal 17 karakter' ),
+  customerId   : z.string().min( 1, 'ID Pelanggan wajib diisi' ).max( 16, 'Maksimal 16 karakter' ),
+  address      : z.string().min( 1, 'Alamat wajib diisi' ).max( 255, 'Maksimal 255 karakter' ),
   post         : z.string().min( 1, 'Posko wajib dipilih' ),
-  officer      : z.string().min( 1, 'Petugas wajib diisi' ),
+  officer      : z.string().min( 1, 'Petugas wajib diisi' ).max( 100, 'Maksimal 100 karakter' ),
   usageDate    : z.string().min( 1, 'Tanggal wajib diisi' ),
-  lgNumber     : z.string().min( 1, 'Nomor LG wajib diisi' ),
+  lgNumber     : z.string().min( 1, 'Nomor LG wajib diisi' ).max( 50, 'Maksimal 50 karakter' ),
   materialUsed : z.string().min( 1, 'Material wajib dipilih' ),
-  quantity     : z.coerce.number().min( 1, 'Jumlah minimal 1' ),
+  quantity     : z.coerce.number().min( 1, 'Jumlah minimal 1' ).max( 9999, 'Maksimal 9999' ),
 } );
 
 type FormValues = z.infer<typeof formSchema>;
@@ -237,6 +237,7 @@ export default function MaterialUsageForm() {
             </label>
             <Input
               type="text"
+              maxLength={17}
               placeholder="Masukkan nomor gangguan..."
               {...register( 'outageNumber' )}
             />
@@ -250,6 +251,7 @@ export default function MaterialUsageForm() {
             </label>
             <Input
               type="text"
+              maxLength={16}
               placeholder="Masukkan ID Pelanggan..."
               {...register( 'customerId' )}
             />
@@ -263,6 +265,7 @@ export default function MaterialUsageForm() {
             </label>
             <Textarea
               rows={2}
+              maxLength={255}
               placeholder="Alamat lokasi..."
               className="resize-none"
               {...register( 'address' )}
@@ -307,6 +310,7 @@ export default function MaterialUsageForm() {
             </label>
             <Input
               type="text"
+              maxLength={100}
               placeholder="Nama Petugas..."
               {...register( 'officer' )}
             />
@@ -320,6 +324,7 @@ export default function MaterialUsageForm() {
             </label>
             <Input
               type="text"
+              maxLength={50}
               placeholder="Nomor LG..."
               {...register( 'lgNumber' )}
             />
@@ -364,6 +369,7 @@ export default function MaterialUsageForm() {
             <Input
               type="number"
               min={1}
+              max={9999}
               {...register( 'quantity' )}
             />
             {errors.quantity && <p className="text-[10px] text-destructive">{errors.quantity.message}</p>}

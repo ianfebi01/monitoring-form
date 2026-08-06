@@ -45,11 +45,11 @@ import { cn } from '@/lib/utils';
 const formSchema = z.object( {
   reportDate   : z.string().min( 1, 'Tanggal laporan wajib diisi' ),
   shift        : z.enum( ['P', 'S', 'M'], { required_error : 'Shift wajib dipilih' } ),
-  reportNumber : z.string().min( 1, 'Nomor laporan wajib diisi' ),
-  subject      : z.string().min( 1, 'Perihal wajib diisi' ),
-  address      : z.string().min( 1, 'Alamat wajib diisi' ),
-  officer1     : z.string().min( 1, 'Petugas 1 wajib diisi' ),
-  officer2     : z.string().min( 1, 'Petugas 2 wajib diisi' ),
+  reportNumber : z.string().min( 1, 'Nomor laporan wajib diisi' ).max( 50, 'Maksimal 50 karakter' ),
+  subject      : z.string().min( 1, 'Perihal wajib diisi' ).max( 255, 'Maksimal 255 karakter' ),
+  address      : z.string().min( 1, 'Alamat wajib diisi' ).max( 255, 'Maksimal 255 karakter' ),
+  officer1     : z.string().min( 1, 'Petugas 1 wajib diisi' ).max( 100, 'Maksimal 100 karakter' ),
+  officer2     : z.string().min( 1, 'Petugas 2 wajib diisi' ).max( 100, 'Maksimal 100 karakter' ),
   post         : z.string().min( 1, 'Posko wajib dipilih' ),
   team         : z.string().min( 1, 'Regu wajib dipilih' ),
   reportedVia  : z.string().min( 1, 'Lapor via wajib dipilih' ),
@@ -373,7 +373,8 @@ export default function Sps4Form() {
               NO LAPORAN <span className="text-destructive">*</span>
             </label>
             <Input type="text"
-              placeholder="Masukkan nomor laporan..."
+              maxLength={50}
+              placeholder="Masukkan nomor laporan (contoh: SPS-2023-001)"
               {...register( 'reportNumber' )}
             />
             {errors.reportNumber && <p className="text-[10px] text-destructive">{errors.reportNumber.message}</p>}
@@ -415,6 +416,7 @@ export default function Sps4Form() {
               PERIHAL <span className="text-destructive">*</span>
             </label>
             <Input type="text"
+              maxLength={255}
               placeholder="Deskripsi singkat perihal gangguan / pekerjaan..."
               {...register( 'subject' )}
             />
@@ -427,7 +429,8 @@ export default function Sps4Form() {
               ALAMAT <span className="text-destructive">*</span>
             </label>
             <Textarea rows={2}
-              placeholder="Alamat lengkap lokasi..."
+              maxLength={255}
+              placeholder="Alamat lengkap lokasi pekerjaan..."
               className="resize-none"
               {...register( 'address' )}
             />
@@ -440,6 +443,7 @@ export default function Sps4Form() {
               PETUGAS 1 <span className="text-destructive">*</span>
             </label>
             <Input type="text"
+              maxLength={100}
               placeholder="Nama Petugas 1..."
               {...register( 'officer1' )}
             />
@@ -452,6 +456,7 @@ export default function Sps4Form() {
               PETUGAS 2 <span className="text-destructive">*</span>
             </label>
             <Input type="text"
+              maxLength={100}
               placeholder="Nama Petugas 2..."
               {...register( 'officer2' )}
             />
