@@ -314,7 +314,7 @@ return json.data || [];
                     <p className="text-amber-600 font-medium">
                       ★ Eviden Rating Bintang 5:{' '}
                       <a
-                        href={selectedReport.star_rating_evidence}
+                        href={selectedReport.star_rating_evidence.startsWith('/uploads') ? `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL?.replace(/\/$/, '') || ''}${selectedReport.star_rating_evidence}` : selectedReport.star_rating_evidence}
                         target="_blank"
                         rel="noreferrer"
                         className="underline font-bold text-foreground"
@@ -329,7 +329,7 @@ return json.data || [];
                       {selectedReport.safety_flyer_evidences.map( ( url, i ) => (
                         <a
                           key={i}
-                          href={url}
+                          href={url.startsWith('/uploads') ? `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL?.replace(/\/$/, '') || ''}${url}` : url}
                           target="_blank"
                           rel="noreferrer"
                           className="underline font-semibold mr-2 text-primary hover:text-primary/80"
@@ -345,7 +345,7 @@ return json.data || [];
                       {selectedReport.sps4_execution_evidences.map( ( url, i ) => (
                         <a
                           key={i}
-                          href={url}
+                          href={url.startsWith('/uploads') ? `${process.env.NEXT_PUBLIC_R2_PUBLIC_URL?.replace(/\/$/, '') || ''}${url}` : url}
                           target="_blank"
                           rel="noreferrer"
                           className="underline font-semibold mr-2 text-primary hover:text-primary/80"
