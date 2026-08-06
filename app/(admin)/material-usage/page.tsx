@@ -19,7 +19,9 @@ interface MaterialUsageRecord {
   outage_number: string;
   address: string;
   post: string;
-  officer: string;
+  officer?: string;
+  officer_1?: string;
+  officer_2?: string | null;
   usage_date: string;
   customer_id: string;
   material_used: string;
@@ -135,11 +137,19 @@ title={row.original.address}
       ),
     },
     {
-      accessorKey : 'officer',
-      header      : 'Petugas',
-      cell        : ( { row } ) => (
-        <span className="text-muted-foreground text-[11px]">{row.original.officer}</span>
-      ),
+      id     : 'officer',
+      header : 'Petugas',
+      cell   : ( { row } ) => {
+        const primary = row.original.officer_1 || row.original.officer;
+        const secondary = row.original.officer_2;
+        
+return (
+          <div className="flex flex-col">
+            <span className="text-muted-foreground text-[11px] font-medium">{primary}</span>
+            {secondary && <span className="text-muted-foreground/70 text-[10px]">{secondary}</span>}
+          </div>
+        );
+      },
     },
     {
       accessorKey : 'created_at',
@@ -232,7 +242,7 @@ title={row.original.address}
                   Detail Penggunaan Material: {selectedRecord?.material_used}
                 </DialogTitle>
                 <DialogDescription className="text-xs">
-                  Posko {selectedRecord?.post} • Petugas {selectedRecord?.officer}
+                  Posko {selectedRecord?.post} • Petugas {selectedRecord?.officer_1 || selectedRecord?.officer}
                 </DialogDescription>
               </div>
             </div>
@@ -249,14 +259,28 @@ title={row.original.address}
                     </span>
                   </div>
                   <div>
+                    <span className="text-muted-foreground block text-xs">Petugas 1:</span>
+                    <span className="font-medium">
+                      {selectedRecord.officer_1 || selectedRecord.officer}
+                    </span>
+                  </div>
+                  {selectedRecord.officer_2 && (
+                    <div>
+                      <span className="text-muted-foreground block text-xs">Petugas 2:</span>
+                      <span className="font-medium">
+                        {selectedRecord.officer_2}
+                      </span>
+                    </div>
+                  )}
+                  <div>
+                    <span className="text-muted-foreground block text-xs">ID Pelanggan:</span>
+                    <span className="font-mono">{selectedRecord.customer_id}</span>
+                  </div>
+                  <div>
                     <span className="text-muted-foreground block text-xs">No Gangguan:</span>
                     <span className="font-mono font-medium">
                       {selectedRecord.outage_number}
                     </span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground block text-xs">ID Pelanggan:</span>
-                    <span className="font-mono">{selectedRecord.customer_id}</span>
                   </div>
                   <div>
                     <span className="text-muted-foreground block text-xs">No LG:</span>

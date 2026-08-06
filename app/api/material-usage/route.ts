@@ -35,7 +35,8 @@ export async function POST( request: Request ) {
       outage_number,
       address,
       post,
-      officer,
+      officer_1,
+      officer_2,
       usage_date,
       customer_id,
       material_used,
@@ -43,7 +44,10 @@ export async function POST( request: Request ) {
       lg_number,
     } = body;
 
-    if ( !outage_number || !address || !post || !officer || !usage_date || !customer_id || !material_used || quantity === undefined || quantity === null || !lg_number ) {
+    // We allow `officer` for backwards compatibility just in case, but prefer `officer_1`
+    const primaryOfficer = officer_1 || body.officer;
+
+    if ( !outage_number || !address || !post || !primaryOfficer || !usage_date || !customer_id || !material_used || quantity === undefined || quantity === null || !lg_number ) {
       return NextResponse.json(
         { error : 'Missing required fields' },
         { status : 400 }
@@ -55,7 +59,8 @@ export async function POST( request: Request ) {
       outage_number,
       address,
       post,
-      officer,
+      officer_1  : primaryOfficer,
+      officer_2  : officer_2 || null,
       usage_date,
       customer_id,
       material_used,
