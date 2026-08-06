@@ -6,7 +6,6 @@ const R2_ACCESS_KEY_ID = process.env.R2_ACCESS_KEY_ID;
 const R2_SECRET_ACCESS_KEY = process.env.R2_SECRET_ACCESS_KEY;
 const R2_ENDPOINT = process.env.R2_ENDPOINT;
 const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME;
-const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL;
 
 export async function POST( request: Request ) {
   try {
@@ -19,7 +18,7 @@ export async function POST( request: Request ) {
       );
     }
 
-    if ( !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_ENDPOINT || !R2_BUCKET_NAME || !R2_PUBLIC_URL ) {
+    if ( !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_ENDPOINT || !R2_BUCKET_NAME ) {
       console.error( "Missing R2 environment variables" );
       
       return NextResponse.json(
@@ -51,7 +50,7 @@ export async function POST( request: Request ) {
       } );
 
       const presignedUrl = await getSignedUrl( s3Client, command, { expiresIn : 3600 } );
-      const publicUrl = `${R2_PUBLIC_URL.replace( /\/$/, '' )}/${objectKey}`;
+      const publicUrl = `/${objectKey}`;
 
       result.push( {
         filename : file.filename,

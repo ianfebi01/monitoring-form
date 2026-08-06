@@ -17,8 +17,25 @@ export async function GET(
       return NextResponse.json( { error : 'Report not found' }, { status : 404 } );
     }
 
+    const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL?.replace( /\/$/, '' ) || '';
+    const transformUrl = ( url: string ) => {
+      if ( !url ) return url;
+      if ( url.startsWith( '/uploads' ) ) {
+        return `${R2_PUBLIC_URL}${url}`;
+      }
+      
+return url;
+    };
+
     return NextResponse.json( {
-      data : { ...doc, id : doc._id.toString(), _id : undefined },
+      data : { 
+        ...doc, 
+        id                       : doc._id.toString(), 
+        _id                      : undefined,
+        safety_flyer_evidences   : ( doc.safety_flyer_evidences || [] ).map( transformUrl ),
+        star_rating_evidence     : doc.star_rating_evidence ? transformUrl( doc.star_rating_evidence ) : null,
+        sps4_execution_evidences : ( doc.sps4_execution_evidences || [] ).map( transformUrl ),
+      },
     } );
   } catch ( error: any ) {
     return NextResponse.json( { error : error.message }, { status : 500 } );

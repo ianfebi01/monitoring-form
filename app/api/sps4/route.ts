@@ -11,11 +11,24 @@ export async function GET() {
       .sort( { report_date : -1, created_at : -1 } )
       .toArray();
 
-    // Map _id to id for frontend compatibility
+    const R2_PUBLIC_URL = process.env.R2_PUBLIC_URL?.replace( /\/$/, '' ) || '';
+    const transformUrl = ( url: string ) => {
+      if ( !url ) return url;
+      if ( url.startsWith( '/uploads' ) ) {
+        return `${R2_PUBLIC_URL}${url}`;
+      }
+      
+return url;
+    };
+
+    // Map _id to id for frontend compatibility, and transform upload URLs
     const data = reports.map( ( r ) => ( {
       ...r,
-      id  : r._id.toString(),
-      _id : undefined,
+      id                       : r._id.toString(),
+      _id                      : undefined,
+      safety_flyer_evidences   : ( r.safety_flyer_evidences || [] ).map( transformUrl ),
+      star_rating_evidence     : r.star_rating_evidence ? transformUrl( r.star_rating_evidence ) : null,
+      sps4_execution_evidences : ( r.sps4_execution_evidences || [] ).map( transformUrl ),
     } ) );
 
     return NextResponse.json( { data } );
