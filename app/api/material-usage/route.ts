@@ -43,7 +43,7 @@ export async function POST( request: Request ) {
       lg_number,
     } = body;
 
-    if ( !outage_number || !address || !post || !officer || !usage_date || !customer_id || !material_used || !quantity || !lg_number ) {
+    if ( !outage_number || !address || !post || !officer || !usage_date || !customer_id || !material_used || quantity === undefined || quantity === null || !lg_number ) {
       return NextResponse.json(
         { error : 'Missing required fields' },
         { status : 400 }
