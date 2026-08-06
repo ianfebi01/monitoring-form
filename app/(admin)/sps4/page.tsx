@@ -81,6 +81,15 @@ return json.data || [];
 
   const columns: ColumnDef<Sps4Report>[] = [
     {
+      accessorKey : 'created_at',
+      header      : 'Waktu Input',
+      cell        : ( { row } ) => (
+        <span className="text-muted-foreground text-[11px] font-mono">
+          {format( new Date( row.original.created_at ), 'dd MMM yy HH:mm' )}
+        </span>
+      ),
+    },
+    {
       accessorKey : 'report_date',
       header      : 'Tanggal',
       cell        : ( { row } ) => (
@@ -206,6 +215,7 @@ return json.data || [];
             onRowClick={( report ) => setSelectedReport( report )}
             searchPlaceholder="Cari no laporan, perihal, petugas, posko..."
             exportFileName="Implementasi_SPS4_Export"
+            defaultSorting={[{ id: 'created_at', desc: true }]}
             renderToolbar={
               <Button asChild>
                 <Link href="/sps4/new"
@@ -225,7 +235,7 @@ return json.data || [];
         onOpenChange={( open ) => !open && setSelectedReport( null )}
       >
         <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
-          <DialogHeader className="border-b pb-4">
+          <DialogHeader className="border-b pb-4 pr-10">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-primary text-primary-foreground">
                 <Layers className="h-5 w-5" />

@@ -37,6 +37,7 @@ interface DataTableProps<TData, TValue> {
   exportFileName?: string;
   onRowClick?: ( row: TData ) => void;
   renderToolbar?: React.ReactNode;
+  defaultSorting?: SortingState;
 }
 
 export default function DataTable<TData, TValue>( {
@@ -46,8 +47,9 @@ export default function DataTable<TData, TValue>( {
   exportFileName = 'ExportData',
   onRowClick,
   renderToolbar,
+  defaultSorting = [],
 }: DataTableProps<TData, TValue> ) {
-  const [sorting, setSorting] = useState<SortingState>( [] );
+  const [sorting, setSorting] = useState<SortingState>( defaultSorting );
   const [globalFilter, setGlobalFilter] = useState( '' );
 
   const table = useReactTable( {

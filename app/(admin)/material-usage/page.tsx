@@ -65,6 +65,15 @@ return json.data || [];
 
   const columns: ColumnDef<MaterialUsageRecord>[] = [
     {
+      accessorKey : 'created_at',
+      header      : 'Waktu Input',
+      cell        : ( { row } ) => (
+        <span className="text-muted-foreground text-[11px] font-mono">
+          {format( new Date( row.original.created_at ), 'dd MMM yy HH:mm' )}
+        </span>
+      ),
+    },
+    {
       accessorKey : 'usage_date',
       header      : 'Tanggal',
       cell        : ( { row } ) => (
@@ -152,15 +161,6 @@ return (
       },
     },
     {
-      accessorKey : 'created_at',
-      header      : 'Waktu Input',
-      cell        : ( { row } ) => (
-        <span className="text-muted-foreground text-[11px] font-mono">
-          {format( new Date( row.original.created_at ), 'dd MMM yy HH:mm' )}
-        </span>
-      ),
-    },
-    {
       id     : 'actions',
       header : 'Actions',
       cell   : ( { row } ) => (
@@ -212,8 +212,9 @@ return (
             columns={columns}
             data={records}
             onRowClick={( record ) => setSelectedRecord( record )}
-            searchPlaceholder="Cari material, petugas, posko..."
-            exportFileName="Log_Pemakaian_Material"
+            searchPlaceholder="Cari no laporan, perihal, petugas, posko..."
+            exportFileName="Pemakaian_Material_Export"
+            defaultSorting={[{ id: 'created_at', desc: true }]}
             renderToolbar={
               <Button asChild>
                 <Link href="/material-usage/new"
@@ -232,7 +233,7 @@ return (
         onOpenChange={( open ) => !open && setSelectedRecord( null )}
       >
         <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
-          <DialogHeader className="border-b pb-4">
+          <DialogHeader className="border-b pb-4 pr-10">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-secondary text-secondary-foreground">
                 <Package className="h-5 w-5" />
