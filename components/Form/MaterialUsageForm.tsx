@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { useQuery } from "@tanstack/react-query";
 import {
   Boxes,
   Calendar as CalendarIcon,
@@ -84,6 +85,15 @@ const formSchema = z.object( {
       .min( 0, "Jumlah minimal 0" )
       .max( 9999, "Maksimal 9999" ),
   ),
+} ).refine( ( data ) => {
+  if ( data.officer2 && data.officer2 !== "none" ) {
+    return data.officer1 !== data.officer2;
+  }
+  
+return true;
+}, {
+  message : "Petugas 2 tidak boleh sama dengan Petugas 1",
+  path    : ["officer2"],
 } );
 
 type FormValues = z.infer<typeof formSchema>;
@@ -94,6 +104,16 @@ export default function MaterialUsageForm() {
   const [errorMsg, setErrorMsg] = useState( "" );
   const [successMsg, setSuccessMsg] = useState( "" );
   const [isSubmitted, setIsSubmitted] = useState( false );
+
+  const { data: officers = [], isLoading: officersLoading } = useQuery( {
+    queryKey : ['officers'],
+    queryFn  : async () => {
+      const res = await fetch( '/api/officers' );
+      if ( !res.ok ) throw new Error( 'Failed to fetch officers' );
+      
+return await res.json();
+    }
+  } );
 
   const {
     register,
@@ -129,7 +149,7 @@ export default function MaterialUsageForm() {
         address       : sanitizeInput( values.address ),
         post          : sanitizeInput( values.post ),
         officer_1     : sanitizeInput( values.officer1 ),
-        officer_2     : values.officer2 ? sanitizeInput( values.officer2 ) : null,
+        officer_2     : values.officer2 && values.officer2 !== "none" ? sanitizeInput( values.officer2 ) : null,
         usage_date    : sanitizeInput( values.usageDate ),
         customer_id   : sanitizeInput( values.customerId ),
         customer_name : sanitizeInput( values.customerName ),
@@ -405,11 +425,28 @@ value={p}
             <label className="text-xs font-medium">
               PETUGAS 1 <span className="text-destructive">*</span>
             </label>
-            <Input
-              type="text"
-              maxLength={100}
-              placeholder="Nama Petugas 1..."
-              {...register( "officer1" )}
+            <Controller
+              control={control}
+              name="officer1"
+              render={( { field } ) => (
+                <Select value={field.value}
+onValueChange={field.onChange}
+disabled={officersLoading}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder={officersLoading ? "Memuat petugas..." : "Pilih Petugas 1..."} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {officers.map( ( o: any ) => (
+                      <SelectItem key={o._id}
+value={o.name}
+                      >
+                        {o.name}
+                      </SelectItem>
+                    ) )}
+                  </SelectContent>
+                </Select>
+              )}
             />
             {errors.officer1 && (
               <p className="text-[10px] text-destructive">
@@ -423,11 +460,33 @@ value={p}
             <label className="text-xs font-medium">
               PETUGAS 2 <span className="text-muted-foreground font-normal">(Opsional)</span>
             </label>
-            <Input
-              type="text"
-              maxLength={100}
-              placeholder="Nama Petugas 2..."
-              {...register( "officer2" )}
+            <Controller
+              control={control}
+              name="officer2"
+              render={( { field } ) => (
+                <Select value={field.value || ""}
+onValueChange={field.onChange}
+disabled={officersLoading}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder={officersLoading ? "Memuat petugas..." : "Pilih Petugas 2..."} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none"
+className="text-muted-foreground italic"
+                    >
+                      Tidak ada (Kosongkan)
+                    </SelectItem>
+                    {officers.map( ( o: any ) => (
+                      <SelectItem key={o._id}
+value={o.name}
+                      >
+                        {o.name}
+                      </SelectItem>
+                    ) )}
+                  </SelectContent>
+                </Select>
+              )}
             />
             {errors.officer2 && (
               <p className="text-[10px] text-destructive">

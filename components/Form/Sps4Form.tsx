@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { useQuery } from "@tanstack/react-query";
 import {
   Calendar as CalendarIcon,
   FileText,
@@ -52,43 +53,48 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { cn, sanitizeInput } from "@/lib/utils";
 
-const formSchema = z.object( {
-  reportDate   : z.string().min( 1, "Tanggal laporan wajib diisi" ),
-  shift        : z.enum( ["P", "S", "M"], { required_error : "Shift wajib dipilih" } ),
-  reportNumber : z
-    .string()
-    .min( 1, "Nomor laporan wajib diisi" )
-    .max( 50, "Maksimal 50 karakter" ),
-  subject : z
-    .string()
-    .min( 1, "Perihal wajib diisi" )
-    .max( 255, "Maksimal 255 karakter" ),
-  address : z
-    .string()
-    .min( 1, "Alamat wajib diisi" )
-    .max( 255, "Maksimal 255 karakter" ),
-  officer1 : z
-    .string()
-    .min( 1, "Petugas 1 wajib diisi" )
-    .max( 100, "Maksimal 100 karakter" ),
-  officer2 : z
-    .string()
-    .min( 1, "Petugas 2 wajib diisi" )
-    .max( 100, "Maksimal 100 karakter" ),
-  post        : z.string().min( 1, "Posko wajib dipilih" ),
-  team        : z.string().min( 1, "Regu wajib dipilih" ),
-  reportedVia : z.string().min( 1, "Lapor via wajib dipilih" ),
-  materials   : z
-    .record( z.string(), z.number() )
-    .refine( ( data ) => Object.keys( data ).length > 0, {
-      message : "Pilih minimal 1 material yang terpakai",
-    } ),
-  flyerFiles : z
-    .array( z.any() )
-    .min( 1, "Eviden sosialisasi flyer wajib diupload" ),
-  ratingFile     : z.any().optional(),
-  executionFiles : z.array( z.any() ).min( 1, "Pelaksanaan SPS4 wajib diupload" ),
-} );
+const formSchema = z
+  .object( {
+    reportDate   : z.string().min( 1, "Tanggal laporan wajib diisi" ),
+    shift        : z.enum( ["P", "S", "M"], { required_error : "Shift wajib dipilih" } ),
+    reportNumber : z
+      .string()
+      .min( 1, "Nomor laporan wajib diisi" )
+      .max( 50, "Maksimal 50 karakter" ),
+    subject : z
+      .string()
+      .min( 1, "Perihal wajib diisi" )
+      .max( 255, "Maksimal 255 karakter" ),
+    address : z
+      .string()
+      .min( 1, "Alamat wajib diisi" )
+      .max( 255, "Maksimal 255 karakter" ),
+    officer1 : z
+      .string()
+      .min( 1, "Petugas 1 wajib diisi" )
+      .max( 100, "Maksimal 100 karakter" ),
+    officer2 : z
+      .string()
+      .min( 1, "Petugas 2 wajib diisi" )
+      .max( 100, "Maksimal 100 karakter" ),
+    post        : z.string().min( 1, "Posko wajib dipilih" ),
+    team        : z.string().min( 1, "Regu wajib dipilih" ),
+    reportedVia : z.string().min( 1, "Lapor via wajib dipilih" ),
+    materials   : z
+      .record( z.string(), z.number() )
+      .refine( ( data ) => Object.keys( data ).length > 0, {
+        message : "Pilih minimal 1 material yang terpakai",
+      } ),
+    flyerFiles : z
+      .array( z.any() )
+      .min( 1, "Eviden sosialisasi flyer wajib diupload" ),
+    ratingFile     : z.any().optional(),
+    executionFiles : z.array( z.any() ).min( 1, "Pelaksanaan SPS4 wajib diupload" ),
+  } )
+  .refine( ( data ) => data.officer1 !== data.officer2, {
+    message : "Petugas 2 tidak boleh sama dengan Petugas 1",
+    path    : ["officer2"],
+  } );
 
 type FormValues = z.infer<typeof formSchema>;
 
@@ -98,6 +104,16 @@ export default function Sps4Form() {
   const [errorMsg, setErrorMsg] = useState( "" );
   const [successMsg, setSuccessMsg] = useState( "" );
   const [isSubmitted, setIsSubmitted] = useState( false );
+
+  const { data: officers = [], isLoading: officersLoading } = useQuery( {
+    queryKey : ["officers"],
+    queryFn  : async () => {
+      const res = await fetch( "/api/officers" );
+      if ( !res.ok ) throw new Error( "Failed to fetch officers" );
+
+      return await res.json();
+    },
+  } );
 
   const {
     register,
@@ -510,11 +526,35 @@ value={opt}
             <label className="text-xs font-medium">
               PETUGAS 1 <span className="text-destructive">*</span>
             </label>
-            <Input
-              type="text"
-              maxLength={100}
-              placeholder="Nama Petugas 1..."
-              {...register( "officer1" )}
+            <Controller
+              control={control}
+              name="officer1"
+              render={( { field } ) => (
+                <Select
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  disabled={officersLoading}
+                >
+                  <SelectTrigger>
+                    <SelectValue
+                      placeholder={
+                        officersLoading
+                          ? "Memuat petugas..."
+                          : "Pilih Petugas 1..."
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {officers.map( ( o: any ) => (
+                      <SelectItem key={o._id}
+value={o.name}
+                      >
+                        {o.name}
+                      </SelectItem>
+                    ) )}
+                  </SelectContent>
+                </Select>
+              )}
             />
             {errors.officer1 && (
               <p className="text-[10px] text-destructive">
@@ -528,11 +568,35 @@ value={opt}
             <label className="text-xs font-medium">
               PETUGAS 2 <span className="text-destructive">*</span>
             </label>
-            <Input
-              type="text"
-              maxLength={100}
-              placeholder="Nama Petugas 2..."
-              {...register( "officer2" )}
+            <Controller
+              control={control}
+              name="officer2"
+              render={( { field } ) => (
+                <Select
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  disabled={officersLoading}
+                >
+                  <SelectTrigger>
+                    <SelectValue
+                      placeholder={
+                        officersLoading
+                          ? "Memuat petugas..."
+                          : "Pilih Petugas 2..."
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {officers.map( ( o: any ) => (
+                      <SelectItem key={o._id}
+value={o.name}
+                      >
+                        {o.name}
+                      </SelectItem>
+                    ) )}
+                  </SelectContent>
+                </Select>
+              )}
             />
             {errors.officer2 && (
               <p className="text-[10px] text-destructive">

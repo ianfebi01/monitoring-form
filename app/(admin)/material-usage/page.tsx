@@ -14,43 +14,43 @@ import { DetailsModal } from "@/components/Admin/MaterialUsage/DetailsModal";
 export default function MaterialUsageListPage() {
   const queryClient = useQueryClient();
   const [selectedRecord, setSelectedRecord] =
-    useState<MaterialUsageRecord | null>(null);
+    useState<MaterialUsageRecord | null>( null );
 
-  const { data: records = [], isLoading } = useQuery<MaterialUsageRecord[]>({
-    queryKey: ["materialUsage"],
-    queryFn: async () => {
-      const res = await fetch("/api/material-usage");
-      if (!res.ok) throw new Error("Failed to fetch");
+  const { data: records = [], isLoading } = useQuery<MaterialUsageRecord[]>( {
+    queryKey : ["materialUsage"],
+    queryFn  : async () => {
+      const res = await fetch( "/api/material-usage" );
+      if ( !res.ok ) throw new Error( "Failed to fetch" );
       const json = await res.json();
 
       return json.data || [];
     },
-  });
+  } );
 
-  const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const res = await fetch(`/api/material-usage/${id}`, {
-        method: "DELETE",
-      });
-      if (!res.ok) throw new Error("Failed to delete");
+  const deleteMutation = useMutation( {
+    mutationFn : async ( id: string ) => {
+      const res = await fetch( `/api/material-usage/${id}`, {
+        method : "DELETE",
+      } );
+      if ( !res.ok ) throw new Error( "Failed to delete" );
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["materialUsage"] });
+    onSuccess : () => {
+      queryClient.invalidateQueries( { queryKey : ["materialUsage"] } );
     },
-    onError: (err) => {
-      console.error("Error deleting material record:", err);
+    onError : ( err ) => {
+      console.error( "Error deleting material record:", err );
     },
-  });
+  } );
 
-  const handleDelete = (id: string) => {
-    if (!confirm("Apakah Anda yakin ingin menghapus data ini?")) return;
-    deleteMutation.mutate(id);
+  const handleDelete = ( id: string ) => {
+    if ( !confirm( "Apakah Anda yakin ingin menghapus data ini?" ) ) return;
+    deleteMutation.mutate( id );
   };
 
-  const columns = getColumns({
-    onView: setSelectedRecord,
-    onDelete: handleDelete,
-  });
+  const columns = getColumns( {
+    onView   : setSelectedRecord,
+    onDelete : handleDelete,
+  } );
 
   return (
     <div className="flex-1 pb-12">
@@ -92,13 +92,15 @@ export default function MaterialUsageListPage() {
           <DataTable
             columns={columns}
             data={records}
-            onRowClick={(record) => setSelectedRecord(record)}
+            onRowClick={( record ) => setSelectedRecord( record )}
             searchPlaceholder="Cari no laporan, perihal, petugas, posko..."
             exportFileName="Pemakaian_Material_Export"
-            defaultSorting={[{ id: "created_at", desc: true }]}
+            defaultSorting={[{ id : "created_at", desc : true }]}
             renderToolbar={
               <Button asChild>
-                <Link href="/material-usage/new" target="_blank">
+                <Link href="/material-usage/new"
+target="_blank"
+                >
                   <PlusCircle className="mr-2 h-4 w-4" />
                   Input Material Usage
                 </Link>
@@ -110,7 +112,7 @@ export default function MaterialUsageListPage() {
 
       <DetailsModal
         record={selectedRecord}
-        onClose={() => setSelectedRecord(null)}
+        onClose={() => setSelectedRecord( null )}
       />
     </div>
   );

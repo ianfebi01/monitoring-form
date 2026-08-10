@@ -60,15 +60,15 @@ export async function POST( request: Request ) {
       outage_number,
       address,
       post,
-      officer_1  : primaryOfficer,
-      officer_2  : officer_2 || null,
+      officer_1     : primaryOfficer,
+      officer_2     : officer_2 || null,
       usage_date,
       customer_id,
-      customer_name: customer_name || null,
+      customer_name : customer_name || null,
       material_used,
-      quantity   : parseInt( quantity, 10 ),
+      quantity      : parseInt( quantity, 10 ),
       lg_number,
-      created_at : new Date(),
+      created_at    : new Date(),
     };
 
     const result = await db.collection( 'pemakaian_material' ).insertOne( doc );

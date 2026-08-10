@@ -46,7 +46,9 @@ export const getColumns = ( { onView, onDelete }: GetColumnsProps ): ColumnDef<M
       <div className="flex flex-col">
         <span className="font-mono">{row.original.customer_id}</span>
         {row.original.customer_name && (
-          <span className="text-muted-foreground/80 text-[10px] truncate max-w-32" title={row.original.customer_name}>
+          <span className="text-muted-foreground/80 text-[10px] truncate max-w-32"
+title={row.original.customer_name}
+          >
             {row.original.customer_name}
           </span>
         )}
@@ -57,7 +59,9 @@ export const getColumns = ( { onView, onDelete }: GetColumnsProps ): ColumnDef<M
     accessorKey : 'address',
     header      : 'Alamat',
     cell        : ( { row } ) => (
-      <span className="text-[11px] max-w-37.5 truncate block" title={row.original.address}>
+      <span className="text-[11px] max-w-37.5 truncate block"
+title={row.original.address}
+      >
         {row.original.address}
       </span>
     ),
