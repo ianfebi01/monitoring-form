@@ -41,18 +41,20 @@ export const getColumns = ( { onView, onDelete }: GetColumnsProps ): ColumnDef<M
   },
   {
     accessorKey : 'customer_id',
-    header      : 'Pelanggan',
+    header      : 'ID Pelanggan',
     cell        : ( { row } ) => (
-      <div className="flex flex-col">
-        <span className="font-mono">{row.original.customer_id}</span>
-        {row.original.customer_name && (
-          <span className="text-muted-foreground/80 text-[10px] truncate max-w-32"
-title={row.original.customer_name}
-          >
-            {row.original.customer_name}
-          </span>
-        )}
-      </div>
+      <span className="font-mono">{row.original.customer_id}</span>
+    ),
+  },
+  {
+    accessorKey : 'customer_name',
+    header      : 'Nama Pelanggan',
+    cell        : ( { row } ) => (
+      <span className="font-medium text-[11px] max-w-32 truncate block"
+title={row.original.customer_name ?? undefined}
+      >
+        {row.original.customer_name}
+      </span>
     ),
   },
   {
