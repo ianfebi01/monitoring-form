@@ -65,8 +65,8 @@ const formSchema = z.object( {
     .max( 100, "Maksimal 100 karakter" ),
   officer2 : z
     .string()
-    .max( 100, "Maksimal 100 karakter" )
-    .optional(),
+    .min( 1, "Petugas 2 wajib diisi" )
+    .max( 100, "Maksimal 100 karakter" ),
   usageDate : z.string().min( 1, "Tanggal wajib diisi" ),
   lgNumber  : z
     .string()
@@ -85,13 +85,7 @@ const formSchema = z.object( {
       .min( 0, "Jumlah minimal 0" )
       .max( 9999, "Maksimal 9999" ),
   ),
-} ).refine( ( data ) => {
-  if ( data.officer2 && data.officer2 !== "none" ) {
-    return data.officer1 !== data.officer2;
-  }
-  
-return true;
-}, {
+} ).refine( ( data ) => data.officer1 !== data.officer2, {
   message : "Petugas 2 tidak boleh sama dengan Petugas 1",
   path    : ["officer2"],
 } );
@@ -149,7 +143,7 @@ return await res.json();
         address       : sanitizeInput( values.address ),
         post          : sanitizeInput( values.post ),
         officer_1     : sanitizeInput( values.officer1 ),
-        officer_2     : values.officer2 && values.officer2 !== "none" ? sanitizeInput( values.officer2 ) : null,
+        officer_2     : sanitizeInput( values.officer2 ),
         usage_date    : sanitizeInput( values.usageDate ),
         customer_id   : sanitizeInput( values.customerId ),
         customer_name : sanitizeInput( values.customerName ),
@@ -458,13 +452,13 @@ value={o.name}
           {/* PETUGAS 2 */}
           <div className="space-y-1">
             <label className="text-xs font-medium">
-              PETUGAS 2 <span className="text-muted-foreground font-normal">(Opsional)</span>
+              PETUGAS 2 <span className="text-destructive">*</span>
             </label>
             <Controller
               control={control}
               name="officer2"
               render={( { field } ) => (
-                <Select value={field.value || ""}
+                <Select value={field.value}
 onValueChange={field.onChange}
 disabled={officersLoading}
                 >
@@ -472,11 +466,6 @@ disabled={officersLoading}
                     <SelectValue placeholder={officersLoading ? "Memuat petugas..." : "Pilih Petugas 2..."} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none"
-className="text-muted-foreground italic"
-                    >
-                      Tidak ada (Kosongkan)
-                    </SelectItem>
                     {officers.map( ( o: any ) => (
                       <SelectItem key={o._id}
 value={o.name}
