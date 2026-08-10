@@ -10,14 +10,11 @@ import {
   Calendar as CalendarIcon,
   FileText,
   Upload,
-  Plus,
-  Minus,
   CheckCircle2,
   AlertCircle,
   Package,
   Star,
   Layers,
-  Search,
 } from "lucide-react";
 import {
   POSKO_OPTIONS,
@@ -143,14 +140,14 @@ export default function Sps4Form() {
     },
   } );
 
-  const [materialSearch, setMaterialSearch] = useState( "" );
+  const [selectedMaterialToAdd, setSelectedMaterialToAdd] = useState<string>( "" );
+  const [quantityToAdd, setQuantityToAdd] = useState<string>( "" );
 
   const materials = watch( "materials" );
   const flyerFiles = watch( "flyerFiles" );
   const ratingFile = watch( "ratingFile" );
   const executionFiles = watch( "executionFiles" );
 
-  // Quantity control helpers
   const handleQuantityChange = ( name: string, delta: number ) => {
     const current = materials[name] || 0;
     const next = Math.max( 0, current + delta );
@@ -161,6 +158,18 @@ export default function Sps4Form() {
       updated[name] = next;
     }
     setValue( "materials", updated, { shouldValidate : true } );
+  };
+
+  const handleAddMaterial = () => {
+    if ( !selectedMaterialToAdd || !quantityToAdd ) return;
+    const qty = parseInt( quantityToAdd, 10 );
+    if ( isNaN( qty ) || qty <= 0 ) return;
+
+    const updated = { ...materials };
+    updated[selectedMaterialToAdd] = ( updated[selectedMaterialToAdd] || 0 ) + qty;
+    setValue( "materials", updated, { shouldValidate : true } );
+    setSelectedMaterialToAdd( "" );
+    setQuantityToAdd( "" );
   };
 
   const handleFileUpload = async ( files: File[] ) => {
@@ -261,10 +270,6 @@ export default function Sps4Form() {
       setLoading( false );
     }
   };
-
-  const filteredMaterials = MATERIAL_LIST.filter( ( item ) =>
-    item.toLowerCase().includes( materialSearch.toLowerCase() ),
-  );
 
   if ( isSubmitted ) {
     return (
@@ -699,16 +704,43 @@ value={r}
             </div>
           )}
 
-          {/* Material Search Filter */}
-          <div className="relative">
-            <Input
-              type="text"
-              placeholder="Cari jenis material..."
-              value={materialSearch}
-              onChange={( e ) => setMaterialSearch( e.target.value )}
-              className="pl-9"
-            />
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+          {/* Add Material Controls */}
+          <div className="flex gap-2 items-start">
+            <div className="flex-1">
+              <Select value={selectedMaterialToAdd}
+onValueChange={setSelectedMaterialToAdd}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Pilih material..." />
+                </SelectTrigger>
+                <SelectContent>
+                  {MATERIAL_LIST.map( ( mat ) => (
+                    <SelectItem key={mat}
+value={mat}
+                    >
+                      {mat}
+                    </SelectItem>
+                  ) )}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="w-24">
+              <Input
+                type="number"
+                placeholder="Qty"
+                min="1"
+                value={quantityToAdd}
+                onChange={( e ) => setQuantityToAdd( e.target.value )}
+              />
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleAddMaterial}
+              disabled={!selectedMaterialToAdd || !quantityToAdd}
+            >
+              Tambah
+            </Button>
           </div>
 
           {/* Selected Summary Pills */}
@@ -734,55 +766,6 @@ value={r}
               ) )}
             </div>
           )}
-
-          {/* Material Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1">
-            {filteredMaterials.map( ( mat ) => {
-              const qty = ( materials[mat] as number ) || 0;
-
-              return (
-                <div
-                  key={mat}
-                  className={`p-3 rounded-xl border transition-all flex flex-col justify-between ${
-                    qty > 0
-                      ? "bg-muted/50 border-primary shadow-xs"
-                      : "bg-card hover:border-primary/50"
-                  }`}
-                >
-                  <span className="text-xs font-medium leading-tight">
-                    {mat}
-                  </span>
-
-                  <div className="flex items-center justify-between mt-3 pt-2 border-t">
-                    <span className="text-[10px] text-muted-foreground font-mono">
-                      Qty: <strong className="text-foreground">{qty}</strong>
-                    </span>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        className="h-7 w-7"
-                        disabled={qty === 0}
-                        onClick={() => handleQuantityChange( mat, -1 )}
-                      >
-                        <Minus className="h-3 w-3" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="default"
-                        size="icon"
-                        className="h-7 w-7"
-                        onClick={() => handleQuantityChange( mat, 1 )}
-                      >
-                        <Plus className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              );
-            } )}
-          </div>
         </CardContent>
       </Card>
 
